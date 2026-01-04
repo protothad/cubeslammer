@@ -1,4 +1,4 @@
-#include "game.h"
+#include "gamecore.h"
 
 extern selinfo sel;
 

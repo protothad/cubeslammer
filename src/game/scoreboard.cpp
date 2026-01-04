@@ -1,5 +1,5 @@
 // creation of scoreboard
-#include "game.h"
+#include "gamecore.h"
 
 namespace game
 {
