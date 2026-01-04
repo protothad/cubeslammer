@@ -1085,7 +1085,7 @@ int getclockmillis()
 
 VAR(numcpus, 1, 1, 16);
 
-int main(int argc, char **argv)
+int engine_main(int argc, char **argv)
 {
     #ifdef WIN32
     //atexit((void (__cdecl *)(void))_CrtDumpMemoryLeaks);
