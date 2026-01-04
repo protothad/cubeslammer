@@ -1,5 +1,5 @@
 // weapon.cpp: all shooting and effects code, projectile management
-#include "game.h"
+#include "gamecore.h"
 
 namespace game
 {
