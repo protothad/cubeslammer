@@ -2,6 +2,10 @@
 #define __GAME_H__
 
 #include "cube.h"
+#include "Game.h"
+
+extern Game *game_obj;
+//extern World *world_obj;
 
 // animations
 

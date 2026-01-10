@@ -1,7 +1,6 @@
 #include "gamecore.h"
 #include "Game.h"
-
-Game *game_obj = NULL;
+#include "World.h"
 
 namespace game
 {
@@ -236,7 +235,7 @@ namespace game
         moveragdolls();
         gets2c();
         // Call any custom game update code
-        if (game_obj) game_obj->updateGame(curtime);
+        if (game_obj) game_obj->update(curtime);
         if(connected)
         {
             if(player1->state == CS_DEAD)

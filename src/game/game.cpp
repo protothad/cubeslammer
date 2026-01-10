@@ -1,12 +1,15 @@
 #include "gamecore.h"
+#include "engine.h"
 #include "Game.h"
 #include "Entity.h"
 
-extern Game *game_obj;
+int engine_main(int argc, char **argv);
+
+Game *game_obj;
+vector<Entity *> game_entities;
 
 Game::Game()
 {
-    oneent = NULL;
 }
 
 
@@ -15,36 +18,33 @@ Game::~Game()
 }
 
 
-bool Game::initializeGame()
+bool Game::initialize()
 {
-    oneent = NULL;
     game_obj = this;
 
     return true;
 }
 
 
-void Game::updateGame(int curtime)
+void Game::update(int curtime)
 {
     printf("TDP: curtime=%d\n", curtime);
 }
 
 
-void Game::renderGame()
+void Game::render()
 {
-    //printf("TDP: we are rendering %p\n", oneent);
-    if (oneent) {
-        //printf("TDP: trying render\n");
-        oneent->render();
+    int len = game_entities.length();
+    for (int k=0; k<len; k++) {
+        game_entities[k]->render();
     }
 }
 
 // Insert an entity into the game.
 int Game::addEntity(Entity *entity)
 {
-    if (oneent == NULL) {
-        oneent = entity;
-    }
+    // TODO: Wrap this with exception handling
+    game_entities.add(entity);
     return 0;
 }
 
@@ -55,9 +55,29 @@ int Game::addEntity(Entity *entity)
 //    return 0;
 //}
 
-
 void Game::start(int argc, char **argv)
 {
     engine_main(argc, argv);
 }
+
+void Game::processKey(int code, bool isdown, int modstate)
+{
+    processkey(code, isdown, modstate);
+}
+
+void Game::processMouseMove(int dx, int dy)
+{
+    mousemove(dx, dy);
+}
+
+void Game::builtinProcessKey(int code, bool isdown, int modstate)
+{
+    processkey(code, isdown, modstate);
+}
+
+void Game::builtinProcessMouseMove(int dx, int dy)
+{
+    mousemove(dx, dy);
+}
+
 

@@ -1,7 +1,9 @@
 #if !defined(MYGAME_H_INCLUDED)
 #define MYGAME_H_INCLUDED
 
+//#include <vector.h>
 #include "Game.h"
+#include "Entity.h"
 
 #define INTERVAL_COUNT  20000
 
@@ -15,6 +17,7 @@ public:
 
 protected:
     int countdown;
+    //std::vector<Entity> myEntities;
 };
 
 #endif // MYGAME_H_INCLUDED

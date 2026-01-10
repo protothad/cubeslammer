@@ -9,7 +9,7 @@ int main(int argc, char **argv)
 {
     MyGame game = MyGame();
 
-    game.initializeGame();
+    game.initialize();
 
     cout << "Starting game" << endl;
 
