@@ -57,7 +57,7 @@ struct obj : vertloader<obj>
 
             #define FLUSHMESH do { \
                 curmesh->numverts = verts.length(); \
-                if(verts.length()) \
+                if(verts.length() > 0) \
                 { \
                     curmesh->verts = new vert[verts.length()]; \
                     memcpy(curmesh->verts, verts.getbuf(), verts.length()*sizeof(vert)); \
@@ -65,7 +65,7 @@ struct obj : vertloader<obj>
                     memcpy(curmesh->tcverts, tcverts.getbuf(), tcverts.length()*sizeof(tcvert)); \
                 } \
                 curmesh->numtris = tris.length(); \
-                if(tris.length()) \
+                if(tris.length() > 0) \
                 { \
                     curmesh->tris = new tri[tris.length()]; \
                     memcpy(curmesh->tris, tris.getbuf(), tris.length()*sizeof(tri)); \

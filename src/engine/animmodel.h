@@ -456,6 +456,7 @@ struct animmodel : model
 
         template<class V, class TC, class T> void calctangents(V *verts, TC *tcverts, int numverts, T *tris, int numtris, bool areaweight)
         {
+            if (numverts <= 0) return; // Protect against invalid memclear
             vec *tangent = new vec[2*numverts], *bitangent = tangent+numverts;
             memclear(tangent, 2*numverts);
             loopi(numtris)
