@@ -1,5 +1,7 @@
 #include "gamecore.h"
 
+extern bool cs_show_hudgun;
+
 namespace game
 {
     vector<gameent *> bestplayers;
@@ -227,6 +229,7 @@ namespace game
         }
         modelattach a[5];
         int ai = 0;
+        // TDP remove this to not render gun?
         if(guns[d->gunselect].vwep)
         {
             int vanim = ANIM_VWEP_IDLE|ANIM_LOOP, vtime = 0;
@@ -240,6 +243,7 @@ namespace game
         if(mainpass && !(flags&MDL_ONLYSHADOW))
         {
             d->muzzle = vec(-1, -1, -1);
+            // TDP also this?
             if(guns[d->gunselect].vwep) a[ai++] = modelattach("tag_muzzle", &d->muzzle);
         }
         const char *mdlname = mdl.model[validteam(team) ? team : 0];
@@ -439,7 +443,8 @@ namespace game
     void drawhudgun()
     {
         gameent *d = hudplayer();
-        if(d->state==CS_SPECTATOR || d->state==CS_EDITING || !hudgun || editmode)
+        // TDP
+        if(!cs_show_hudgun || d->state==CS_SPECTATOR || d->state==CS_EDITING || !hudgun || editmode)
         {
             d->muzzle = player1->muzzle = vec(-1, -1, -1);
             return;

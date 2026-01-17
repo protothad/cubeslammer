@@ -227,6 +227,9 @@ namespace game
         if(!maptime) { maptime = lastmillis; maprealtime = totalmillis; return; }
         if(!curtime) { gets2c(); if(player1->clientnum>=0) c2sinfo(); return; }
 
+        // TDP brute force test
+        //player1->state = CS_SPECTATOR;
+
         physicsframe();
         ai::navigate();
         updateweapons(curtime);
@@ -234,8 +237,8 @@ namespace game
         ai::update();
         moveragdolls();
         gets2c();
-        // Call any custom game update code
-        if (game_obj) game_obj->update(curtime);
+        // TDP Call any custom game update code
+        //if (game_obj) game_obj->update(curtime);
         if(connected)
         {
             if(player1->state == CS_DEAD)
@@ -749,7 +752,7 @@ namespace game
     void gameplayhud(int w, int h)
     {
         pushhudscale(h/1800.0f);
-
+        // TDP where SPECTATOR gets drawn
         if(player1->state==CS_SPECTATOR)
         {
             float pw, ph, tw, th, fw, fh;
@@ -772,7 +775,6 @@ namespace game
             }
             resethudshader();
         }
-
         gameent *d = hudplayer();
         if(d->state!=CS_EDITING)
         {

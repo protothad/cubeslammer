@@ -3,10 +3,13 @@
 #include "Game.h"
 #include "Entity.h"
 
-int engine_main(int argc, char **argv);
+int engine_initialize(int argc, char **argv);
+int engine_loop();
 
-Game *game_obj;
-vector<Entity *> game_entities;
+Game *cs_game_obj;
+bool cs_find_player_spawn = false;
+bool cs_show_hudgun = false;
+vector<Entity *> cs_game_entities;
 
 Game::Game()
 {
@@ -18,9 +21,10 @@ Game::~Game()
 }
 
 
-bool Game::initialize()
+bool Game::initialize(Game *gamep, int argc, char **argv)
 {
-    game_obj = this;
+    cs_game_obj = gamep;
+    engine_initialize(argc, argv);
 
     return true;
 }
@@ -28,15 +32,18 @@ bool Game::initialize()
 
 void Game::update(int curtime)
 {
-    printf("TDP: curtime=%d\n", curtime);
+    int len = cs_game_entities.length();
+    for (int k=0; k<len; k++) {
+        cs_game_entities[k]->update(curtime);
+    }
 }
 
 
 void Game::render()
 {
-    int len = game_entities.length();
+    int len = cs_game_entities.length();
     for (int k=0; k<len; k++) {
-        game_entities[k]->render();
+        cs_game_entities[k]->render();
     }
 }
 
@@ -44,7 +51,7 @@ void Game::render()
 int Game::addEntity(Entity *entity)
 {
     // TODO: Wrap this with exception handling
-    game_entities.add(entity);
+    cs_game_entities.add(entity);
     return 0;
 }
 
@@ -55,9 +62,9 @@ int Game::addEntity(Entity *entity)
 //    return 0;
 //}
 
-void Game::start(int argc, char **argv)
+void Game::start()
 {
-    engine_main(argc, argv);
+    engine_loop();
 }
 
 void Game::processKey(int code, bool isdown, int modstate)
@@ -80,4 +87,21 @@ void Game::builtinProcessMouseMove(int dx, int dy)
     mousemove(dx, dy);
 }
 
+void Game::setCameraPosition(float x, float y, float z)
+{
+    if (game::player1) {
+        game::player1->o.x = x;
+        game::player1->o.y = y;
+        game::player1->o.z = z;
+    }
+}
+
+void Game::setCameraDirection(float yaw, float pitch, float roll)
+{
+    if (game::player1) {
+        game::player1->yaw = yaw;
+        game::player1->pitch = pitch;
+        game::player1->roll = roll;
+    }
+}
 
