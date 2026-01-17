@@ -485,7 +485,7 @@ void savevslot(stream *f, VSlot &vs, int prev)
 
 void savevslots(stream *f, int numvslots)
 {
-    if(vslots.empty()) return;
+    if(numvslots < 0 || vslots.empty()) return; // Guard against invalid memset
     int *prev = new int[numvslots];
     memset(prev, -1, numvslots*sizeof(int));
     loopi(numvslots)
@@ -562,6 +562,7 @@ void loadvslot(stream *f, VSlot &vs, int changed)
 
 void loadvslots(stream *f, int numvslots)
 {
+    if (numvslots < 0) return;  // Guard against invalid memset
     int *prev = new (false) int[numvslots];
     if(!prev) return;
     memset(prev, -1, numvslots*sizeof(int));

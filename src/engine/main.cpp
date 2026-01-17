@@ -7,6 +7,7 @@
 #endif
 
 extern void cleargamma();
+void csprocesskey(int code, bool isdown, int modstate = 0);
 
 void cleanup()
 {
@@ -787,6 +788,26 @@ static void checkmousemotion(int &dx, int &dy)
     }
 }
 
+void csprocesskey(int code, bool isdown, int modstate)
+{
+    if (cs_game_obj) {
+        cs_game_obj->processKey(code, isdown, modstate);
+    }
+    else {
+        processkey(code, isdown, modstate);
+    }
+}
+
+void csmousemove(int dx, int dy)
+{
+    if (cs_game_obj) {
+        cs_game_obj->processMouseMove(dx, dy);
+    }
+    else {
+        mousemove(dx, dy);
+    }
+}
+
 void checkinput()
 {
     if(interceptkeysym) clearinterceptkey();
@@ -817,7 +838,7 @@ void checkinput()
             case SDL_KEYDOWN:
             case SDL_KEYUP:
                 if(keyrepeatmask || !event.key.repeat)
-                    processkey(event.key.keysym.sym, event.key.state==SDL_PRESSED, event.key.keysym.mod | SDL_GetModState());
+                    csprocesskey(event.key.keysym.sym, event.key.state==SDL_PRESSED, event.key.keysym.mod | SDL_GetModState());
                 break;
 
             case SDL_WINDOWEVENT:
@@ -870,7 +891,7 @@ void checkinput()
                 {
                     int dx = event.motion.xrel, dy = event.motion.yrel;
                     checkmousemotion(dx, dy);
-                    if(!UI::movecursor(dx, dy)) mousemove(dx, dy);
+                    if(!UI::movecursor(dx, dy)) csmousemove(dx, dy);
                     mousemoved = true;
                 }
                 else if(shouldgrab) inputgrab(grabinput = true);
@@ -881,24 +902,24 @@ void checkinput()
                 //if(lasttype==event.type && lastbut==event.button.button) break; // why?? get event twice without it
                 switch(event.button.button)
                 {
-                    case SDL_BUTTON_LEFT: processkey(-1, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_MIDDLE: processkey(-2, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_RIGHT: processkey(-3, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_X1: processkey(-6, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_X2: processkey(-7, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_X2 + 1: processkey(-10, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_X2 + 2: processkey(-11, event.button.state==SDL_PRESSED); break;
-                    case SDL_BUTTON_X2 + 3: processkey(-12, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_LEFT: csprocesskey(-1, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_MIDDLE: csprocesskey(-2, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_RIGHT: csprocesskey(-3, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_X1: csprocesskey(-6, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_X2: csprocesskey(-7, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_X2 + 1: csprocesskey(-10, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_X2 + 2: csprocesskey(-11, event.button.state==SDL_PRESSED); break;
+                    case SDL_BUTTON_X2 + 3: csprocesskey(-12, event.button.state==SDL_PRESSED); break;
                 }
                 //lasttype = event.type;
                 //lastbut = event.button.button;
                 break;
 
             case SDL_MOUSEWHEEL:
-                if(event.wheel.y > 0) { processkey(-4, true); processkey(-4, false); }
-                else if(event.wheel.y < 0) { processkey(-5, true); processkey(-5, false); }
-                else if(event.wheel.x > 0) { processkey(-8, true); processkey(-8, false); }
-                else if(event.wheel.x < 0) { processkey(-9, true); processkey(-9, false); }
+                if(event.wheel.y > 0) { csprocesskey(-4, true); csprocesskey(-4, false); }
+                else if(event.wheel.y < 0) { csprocesskey(-5, true); csprocesskey(-5, false); }
+                else if(event.wheel.x > 0) { csprocesskey(-8, true); csprocesskey(-8, false); }
+                else if(event.wheel.x < 0) { csprocesskey(-9, true); csprocesskey(-9, false); }
                 break;
         }
     }
@@ -1085,7 +1106,8 @@ int getclockmillis()
 
 VAR(numcpus, 1, 1, 16);
 
-int main(int argc, char **argv)
+
+int engine_initialize(int argc, char **argv)
 {
     #ifdef WIN32
     //atexit((void (__cdecl *)(void))_CrtDumpMemoryLeaks);
@@ -1258,6 +1280,25 @@ int main(int argc, char **argv)
     inputgrab(grabinput = true);
     ignoremousemotion();
 
+    #if defined(WIN32) && !defined(_DEBUG) && !defined(__GNUC__)
+    } __except(stackdumper(0, GetExceptionInformation()), EXCEPTION_CONTINUE_SEARCH) { return 0; }
+    #endif
+
+    return 0;
+}
+
+
+int engine_loop()
+{
+    #ifdef WIN32
+    //atexit((void (__cdecl *)(void))_CrtDumpMemoryLeaks);
+    #ifndef _DEBUG
+    #ifndef __GNUC__
+    __try {
+    #endif
+    #endif
+    #endif
+
     for(;;)
     {
         static int frames = 0;
@@ -1279,10 +1320,9 @@ int main(int argc, char **argv)
         menuprocess();
         tryedit();
 
-        if(lastmillis) game::updateworld();
+        if(lastmillis && cs_game_obj) cs_game_obj->update(curtime);
 
         checksleep(lastmillis);
-
         serverslice(false, 0);
 
         if(frames) updatefpshistory(elapsedtime);
