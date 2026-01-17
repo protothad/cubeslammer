@@ -7,6 +7,7 @@ public:
     Model();
     virtual ~Model();
 
+    //int loadModelFile(char *name);
 protected:
 
 };

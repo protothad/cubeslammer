@@ -1,9 +1,6 @@
 #if !defined(GAME_H_INCLUDED)
 #define GAME_H_INCLUDED
-
-//#include <vector>
-
-class Entity;
+#include <Entity.h>
 
 class Game
 {
@@ -11,7 +8,7 @@ public:
     Game();
     virtual ~Game();
 
-    bool initialize();
+    virtual bool initialize(Game *gamep, int argc, char **argv);
     //bool initialize(int mode);
     //bool setMode(int mode);
     //int getMode();
@@ -28,20 +25,31 @@ public:
     // Insert an entity into the game.
     int addEntity(Entity *entity);
     // Insert an entity into the game at the specified position.
-    //int addEntity(Entity *entity, Vector pos);
+    //int addEntity(Entity *entity, Vector pos, vector dir);
 
-    void start(int argc, char **argv);
+    void start();
 
     virtual void processKey(int code, bool isdown, int modstate);
     virtual void processMouseMove(int dx, int dy);
     void builtinProcessKey(int code, bool isdown, int modstate);
     void builtinProcessMouseMove(int dx, int dy);
 
-    //void setCameraPosition(float x, float y, float z);
+    //void setCameraMode(int mode, int mask = (POSITION MASK | DIRECTION_MASK));
+    //int getCameraMode(int mask = (POSITION MASK | DIRECTION_MASK));
+    void setCameraPosition(float x, float y, float z);
     //void setCameraPosition(Vector pos);
-    //void setCameraDirection(float yaw, float pitch, float roll);
+    void setCameraDirection(float yaw, float pitch, float roll);
     //void setCameraDirection(Vector dir);
     //void setCamera(Vector pos, Vector dir);
+    //void moveCamera(Vector pos);
+    //void moveCamera(Vector pos, Vector dir);
+    //void rotateCamera(Vector dir);
+
+    //void connectCamera(Entity *entity);
+    //void connectCamera(Entity *entity, int mode);
+    //void disconnectCamera();
+    //Entity *getCameraEntity();
+
 protected:
     //std::vector<Entity*> m_Entities;
 };

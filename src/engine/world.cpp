@@ -11,6 +11,8 @@ VARNR(emptymap, _emptymap, 1, 0, 0);
 VAR(octaentsize, 0, 64, 1024);
 VAR(entselradius, 0, 2, 10);
 
+extern bool cs_find_player_spawn;
+
 static inline void transformbb(const entity &e, vec &center, vec &radius)
 {
     if(e.attr5 > 0) { float scale = e.attr5/100.0f; center.mul(scale); radius.mul(scale); }
@@ -1321,51 +1323,56 @@ int spawncycle = -1;
 
 void findplayerspawn(dynent *d, int forceent, int tag) // place at random spawn
 {
-    int pick = forceent;
-    if(pick<0)
-    {
-        int r = rnd(10)+1;
-        pick = spawncycle;
-        loopi(r)
+    if (cs_find_player_spawn) {
+        int pick = forceent;
+        if(pick<0)
         {
-            pick = findentity(ET_PLAYERSTART, pick+1, -1, tag);
-            if(pick < 0) break;
-        }
-        if(pick < 0 && tag)
-        {
+            int r = rnd(10)+1;
             pick = spawncycle;
             loopi(r)
             {
-                pick = findentity(ET_PLAYERSTART, pick+1, -1, 0);
+                pick = findentity(ET_PLAYERSTART, pick+1, -1, tag);
                 if(pick < 0) break;
             }
-        }
-        if(pick >= 0) spawncycle = pick;
-    }
-    if(pick>=0)
-    {
-        const vector<extentity *> &ents = entities::getents();
-        d->pitch = 0;
-        d->roll = 0;
-        for(int attempt = pick;;)
-        {
-            d->o = ents[attempt]->o;
-            d->yaw = ents[attempt]->attr1;
-            if(entinmap(d, true)) break;
-            attempt = findentity(ET_PLAYERSTART, attempt+1, -1, tag);
-            if(attempt<0 || attempt==pick)
+            if(pick < 0 && tag)
             {
-                d->o = ents[pick]->o;
-                d->yaw = ents[pick]->attr1;
-                entinmap(d);
-                break;
+                pick = spawncycle;
+                loopi(r)
+                {
+                    pick = findentity(ET_PLAYERSTART, pick+1, -1, 0);
+                    if(pick < 0) break;
+                }
+            }
+            if(pick >= 0) spawncycle = pick;
+        }
+        if(pick>=0)
+        {
+            const vector<extentity *> &ents = entities::getents();
+            d->pitch = 0;
+            d->roll = 0;
+            for(int attempt = pick;;)
+            {
+                d->o = ents[attempt]->o;
+                d->yaw = ents[attempt]->attr1;
+                if(entinmap(d, true)) break;
+                attempt = findentity(ET_PLAYERSTART, attempt+1, -1, tag);
+                if(attempt<0 || attempt==pick)
+                {
+                    d->o = ents[pick]->o;
+                    d->yaw = ents[pick]->attr1;
+                    entinmap(d);
+                    break;
+                }
             }
         }
+        else
+        {
+            d->o.x = d->o.y = d->o.z = 0.5f*worldsize;
+            d->o.z += 1;
+            entinmap(d);
+        }
     }
-    else
-    {
-        d->o.x = d->o.y = d->o.z = 0.5f*worldsize;
-        d->o.z += 1;
+    else if (d) { // Just leave the camera where it is
         entinmap(d);
     }
 }

@@ -790,8 +790,8 @@ static void checkmousemotion(int &dx, int &dy)
 
 void csprocesskey(int code, bool isdown, int modstate)
 {
-    if (game_obj) {
-        game_obj->processKey(code, isdown, modstate);
+    if (cs_game_obj) {
+        cs_game_obj->processKey(code, isdown, modstate);
     }
     else {
         processkey(code, isdown, modstate);
@@ -800,8 +800,8 @@ void csprocesskey(int code, bool isdown, int modstate)
 
 void csmousemove(int dx, int dy)
 {
-    if (game_obj) {
-        game_obj->processMouseMove(dx, dy);
+    if (cs_game_obj) {
+        cs_game_obj->processMouseMove(dx, dy);
     }
     else {
         mousemove(dx, dy);
@@ -1106,7 +1106,8 @@ int getclockmillis()
 
 VAR(numcpus, 1, 1, 16);
 
-int engine_main(int argc, char **argv)
+
+int engine_initialize(int argc, char **argv)
 {
     #ifdef WIN32
     //atexit((void (__cdecl *)(void))_CrtDumpMemoryLeaks);
@@ -1279,6 +1280,25 @@ int engine_main(int argc, char **argv)
     inputgrab(grabinput = true);
     ignoremousemotion();
 
+    #if defined(WIN32) && !defined(_DEBUG) && !defined(__GNUC__)
+    } __except(stackdumper(0, GetExceptionInformation()), EXCEPTION_CONTINUE_SEARCH) { return 0; }
+    #endif
+
+    return 0;
+}
+
+
+int engine_loop()
+{
+    #ifdef WIN32
+    //atexit((void (__cdecl *)(void))_CrtDumpMemoryLeaks);
+    #ifndef _DEBUG
+    #ifndef __GNUC__
+    __try {
+    #endif
+    #endif
+    #endif
+
     for(;;)
     {
         static int frames = 0;
@@ -1300,10 +1320,9 @@ int engine_main(int argc, char **argv)
         menuprocess();
         tryedit();
 
-        if(lastmillis) game::updateworld();
+        if(lastmillis && cs_game_obj) cs_game_obj->update(curtime);
 
         checksleep(lastmillis);
-
         serverslice(false, 0);
 
         if(frames) updatefpshistory(elapsedtime);

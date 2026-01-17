@@ -1492,7 +1492,6 @@ void recomputecamera()
             if(thirdpersonside) camera1->o.add(vec(side).mul(thirdpersonside));
         }
     }
-
     setviewcell(camera1->o);
 }
 

@@ -58,6 +58,7 @@ CLIENT_OBJS= \
 	game/client.o \
 	game/entities.o \
 	game/entity.o \
+	game/fpsgame.o \
 	game/game.o \
 	game/gamecore.o \
 	game/render.o \
@@ -364,6 +365,8 @@ game/entities.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
 game/entities.o: shared/ents.h shared/command.h shared/glexts.h
 game/entities.o: shared/glemu.h shared/iengine.h shared/igame.h game/ai.h
 game/entity.o: game/gamecore.h ../include/Entity.h
+game/fpsgame.o: ../include/FpsGame.h ../include/Game.h ../include/Entity.h game/gamecore.h
+game/game.o: ../include/Game.h ../include/Entity.h game/gamecore.h
 game/gamecore.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
 game/gamecore.o: shared/ents.h shared/command.h shared/glexts.h shared/glemu.h
 game/gamecore.o: shared/iengine.h shared/igame.h game/ai.h

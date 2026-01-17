@@ -9,11 +9,11 @@ int main(int argc, char **argv)
 {
     MyGame game = MyGame();
 
-    game.initialize();
+    game.initialize(&game, argc, argv);
 
     cout << "Starting game" << endl;
 
-    game.start(argc, argv);
+    game.start();
 
     return 0;
 }
