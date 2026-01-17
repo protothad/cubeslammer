@@ -4843,7 +4843,7 @@ void workinoq()
 
     if(drawtex) return;
 
-    game::rendergame();
+    if (cs_game_obj) cs_game_obj->render();
 
     if(shouldworkinoq())
     {

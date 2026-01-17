@@ -2,6 +2,10 @@
 #define __GAME_H__
 
 #include "cube.h"
+#include "Game.h"
+
+extern Game *cs_game_obj;
+//extern World *cs_world_obj;
 
 // animations
 
@@ -98,7 +102,8 @@ enum
     M_LOCAL      = 1<<5,
     M_LOBBY      = 1<<6,
     M_RAIL       = 1<<7,
-    M_PULSE      = 1<<8
+    M_PULSE      = 1<<8,
+    M_CUSTOM     = 1<<9
 };
 
 static struct gamemodeinfo
@@ -138,6 +143,8 @@ static struct gamemodeinfo
 #define m_timed        (m_checknot(gamemode, M_DEMO|M_EDIT|M_LOCAL))
 #define m_botmode      (m_checknot(gamemode, M_DEMO|M_LOCAL))
 #define m_mp(mode)     (m_checknot(mode, M_LOCAL))
+#define m_local        (m_check(gamemode, M_LOCAL))
+#define m_custom       (m_check(gamemode, M_CUSTOM))
 
 enum { MM_AUTH = -1, MM_OPEN = 0, MM_VETO, MM_LOCKED, MM_PRIVATE, MM_PASSWORD, MM_START = MM_AUTH, MM_INVALID = MM_START - 1 };
 
