@@ -50,6 +50,7 @@ void Game::render()
 // Insert an entity into the game.
 int Game::addEntity(Entity *entity)
 {
+    //entity->game_ = cs_game_obj;
     // TODO: Wrap this with exception handling
     cs_game_entities.add(entity);
     return 0;
@@ -57,10 +58,12 @@ int Game::addEntity(Entity *entity)
 
 
 // Insert an entity into the game at the specified position.
-//int Game::addEntity(Entity *entity, vec pos)
-//{
-//    return 0;
-//}
+int Game::addEntity(Entity *entity, Vector pos, Vector dir)
+{
+    entity->setPosDir(pos, dir);
+    addEntity(entity);
+    return 0;
+}
 
 void Game::start()
 {

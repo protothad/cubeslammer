@@ -1102,6 +1102,37 @@ bool collide(physent *d, const vec &dir, float cutoff, bool playercol, bool insi
     return octacollide(d, dir, cutoff, bo, bs) || (playercol && plcollide(d, dir, insideplayercol)); // collide with world
 }
 
+// TDP check only for collision with map geometry
+bool map_collide(physent *d, const vec &dir, float cutoff)
+{
+    collideinside = 0;
+    collidewall = vec(0, 0, 0);
+    ivec bo(int(d->o.x-d->radius), int(d->o.y-d->radius), int(d->o.z-d->eyeheight)),
+         bs(int(d->o.x+d->radius), int(d->o.y+d->radius), int(d->o.z+d->aboveeye));
+    bo.sub(1); bs.add(1);  // guard space for rounding errors
+    return octacollide(d, dir, cutoff, bo, bs);
+}
+
+// TDP check for collision a specific entity
+bool entity_collide(physent *d, const vec &dir, physent *o)
+{
+    return plcollide(d, dir, o);
+}
+
+// TDP check only for collision with other players
+physent *player_collide(physent *d, const vec &dir, bool insideplayercol)
+{
+    collideinside = 0;
+    collideplayer = NULL;
+    collidewall = vec(0, 0, 0);
+    if (plcollide(d, dir, insideplayercol)) {
+        return collideplayer;
+    }
+    else {
+        return NULL;
+    }
+}
+
 void recalcdir(physent *d, const vec &oldvel, vec &dir)
 {
     float speed = oldvel.magnitude();
