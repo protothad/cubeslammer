@@ -1,5 +1,6 @@
 #if !defined(GAME_H_INCLUDED)
 #define GAME_H_INCLUDED
+#include "Geometry.h"
 #include <Entity.h>
 
 class Game
@@ -25,7 +26,7 @@ public:
     // Insert an entity into the game.
     int addEntity(Entity *entity);
     // Insert an entity into the game at the specified position.
-    //int addEntity(Entity *entity, Vector pos, vector dir);
+    int addEntity(Entity *entity, Vector pos, Vector dir);
 
     void start();
 
