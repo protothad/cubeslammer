@@ -30,11 +30,11 @@ bool Game::initialize(Game *gamep, int argc, char **argv)
 }
 
 
-void Game::update(int curtime)
+void Game::update(int timeslice)
 {
     int len = cs_game_entities.length();
     for (int k=0; k<len; k++) {
-        cs_game_entities[k]->update(curtime);
+        cs_game_entities[k]->update(timeslice);
     }
 }
 
@@ -60,7 +60,8 @@ int Game::addEntity(Entity *entity)
 // Insert an entity into the game at the specified position.
 int Game::addEntity(Entity *entity, Vector pos, Vector dir)
 {
-    entity->setPosDir(pos, dir);
+    entity->setPosition(pos);
+    entity->setOrientation(dir);
     addEntity(entity);
     return 0;
 }
