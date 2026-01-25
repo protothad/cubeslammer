@@ -1,5 +1,5 @@
-#if !defined(ENTITY_H_LIB_INCLUDED)
-#define ENTITY_H_LIB_INCLUDED
+#if !defined(ENTITY_H_INCLUDED)
+#define ENTITY_H_INCLUDED
 
 #include "Geometry.h"
 
@@ -10,7 +10,7 @@ public:
     //Entity(... params ...);
     virtual ~Entity();
 
-    virtual void update(int curtime);
+    virtual void update(int timeslice);
     virtual void render();
     
     bool loadModel(const char *modelname); // deprecate?
@@ -23,33 +23,209 @@ public:
     //int addSubEntity(Entity *subent);
     //Entity *getParentEntity();
 
-    //Vector getPosition();
-    //Vector getDirection();
-    float getX();
-    float getY();
-    float getZ();
-    float getPitch();
-    float getYaw();
-    float getRoll();
-    void setX(float x);
-    void setY(float y);
-    void setZ(float z);
-    void setPitch(float pitch);
-    void setYaw(float yaw);
-    void setRoll(float roll);
-    void setPosition(float x, float y, float z);
-    void setPosition(Vector pos);
-    void setPosDir(Vector pos, Vector dir);
-    void setDirection(float yaw, float pitch, float roll);
-    void setDirection(Vector dir);
+    inline Vector *getPosition()
+    {
+        return (Vector *) &entity_->o;
+    }
 
-    //void rotate(Vector rotation);
-    //void rotate(float x, float y, float z);
-    //int checkRotate(Vector rotation, Entity **ent = NULL);
-    //int checkRotate(float x, float y, float z, Entity **ent = NULL);
+    inline Vector *getVelocity()
+    {
+        return (Vector *) &entity_->vel;
+    }
 
-    void move(float x, float y, float z);
-    void move(Vector pos);
+    //Vector *getOrientation();
+
+    inline float getX()
+    {
+        return entity_->o.x;
+    }
+
+    inline float getY()
+    {
+        return entity_->o.y;
+    }
+
+    inline float getZ()
+    {
+        return entity_->o.z;
+    }
+
+    inline float getPitch()
+    {
+        return entity_->pitch;
+    }
+
+    inline float getYaw()
+    {
+        return entity_->yaw;
+    }
+
+    inline float getRoll()
+    {
+        return entity_->roll;
+    }
+
+    inline void setX(float x)
+    {
+        entity_->o.x = x;
+    }
+
+    inline void setY(float y)
+    {
+        entity_->o.y = y;
+    }
+
+    inline void setZ(float z)
+    {
+        entity_->o.z = z;
+    }
+
+    inline void setPitch(float pitch)
+    {
+        entity_->pitch = pitch;
+    }
+
+    inline void setYaw(float yaw)
+    {
+        entity_->yaw = yaw;
+    }
+
+    inline void setRoll(float roll)
+    {
+        entity_->roll = roll;
+    }
+
+    inline void changePitch(float change)
+    {
+        entity_->pitch = change;
+    }
+
+    inline void changeYaw(float change)
+    {
+        entity_->yaw += change;
+    }
+
+    inline void changeRoll(float change)
+    {
+        entity_->roll += change;
+    }
+
+    inline void setPosition(float xpos, float ypos, float zpos)
+    {
+        entity_->o = Vector(xpos, ypos, zpos);
+    }
+
+    inline void setPosition(Vector pos)
+    {
+        entity_->o = pos;
+    }
+
+    inline void setOrientation(float yaw, float pitch, float roll)
+    {
+        entity_->yaw   = yaw;
+        entity_->pitch = pitch;
+        entity_->roll  = roll;
+    }
+
+    inline void setOrientation(Vector orientation)
+    {
+        entity_->yaw   = orientation.yaw;
+        entity_->pitch = orientation.pitch;
+        entity_->roll  = orientation.roll;
+    }
+
+    inline void changeOrientation(Vector rotation)
+    {
+        entity_->yaw   += rotation.yaw;
+        entity_->pitch += rotation.pitch;
+        entity_->roll  += rotation.roll;
+    }
+
+    // void changeOrientation(float yaw, float pitch, float roll);
+
+    // void lookAt(Vector target);
+    // void lookAt(float x, float y, float z);
+
+    inline void setVelocity(Vector velocity)
+    {
+        entity_->vel = velocity;
+    }
+
+    inline void setVelocity(float xvel, float yvel, float zvel)
+    {
+        entity_->vel = Vector(xvel, yvel, zvel);
+    }
+
+    inline void setXVelocity(float xvel)
+    {
+        entity_->vel.x = xvel;
+    }
+    inline void setYVelocity(float yvel)
+    {
+        entity_->vel.y = yvel;
+    }
+    inline void setZVelocity(float zvel) 
+    {
+        entity_->vel.z = zvel;
+    }
+
+    inline float getXVelocity()
+    {
+        return entity_->vel.x;
+    }
+    
+    inline float getYVelocity()
+    {
+        return entity_->vel.y;
+    }
+    
+    inline float getZVelocity()
+    {
+        return entity_->vel.z;
+    }
+
+    // float getSpeed();
+
+    // Set the speed while maintaining direction
+    // void setSpeed(float speed);
+
+    // Increment or decrement speed while maintaining direction
+    // void changeSpeed(float delta);
+
+    inline void move(int timeslice)
+    {
+        entity_->o.x += entity_->vel.x * timeslice / 1000.0f;
+        entity_->o.y += entity_->vel.y * timeslice / 1000.0f;
+        entity_->o.z += entity_->vel.z * timeslice / 1000.0f;
+        return;
+    }
+
+    inline int checkMove(int timeslice, Entity **ent)
+    {
+        float newx = entity_->o.x + entity_->vel.x * timeslice / 1000.0f;
+        float newy = entity_->o.y + entity_->vel.y * timeslice / 1000.0f;
+        float newz = entity_->o.z + entity_->vel.z * timeslice / 1000.0f;
+        int result = checkCollision(newx, newy, newz, ent);
+        if (result == 0) {
+            entity_->o.x = newx; entity_->o.y = newy; entity_->o.z = newz;
+        }
+        return result;
+    }
+
+    inline void move(float x, float y, float z)
+    {
+        entity_->o.x += x;
+        entity_->o.y += y;
+        entity_->o.z += z;
+        return;
+    }
+
+    inline void move(Vector pos)
+    {
+        move(pos.x, pos.y, pos.z);
+        return;
+    }
+
     int checkMove(float x, float y, float z, Entity **ent = NULL);
     int checkMove(Vector pos, Entity **ent = NULL);
     int checkCollision(float x, float y, float z, Entity **ent = NULL);
@@ -59,11 +235,47 @@ public:
     Entity *checkEntityCollision(float x, float y, float z);
     Entity *checkEntityCollision(Vector pos);
 
+    //void rotate(Vector rotation);
+    //void rotate(float x, float y, float z);
+    //void rotateX(float x);
+    //void rotateY(float y);
+    //void rotateZ(float z);
+    //int checkRotate(Vector rotation, Entity **ent = NULL);
+    //int checkRotate(float x, float y, float z, Entity **ent = NULL);
+
+    // These set the entity's angular velocity around the yaw, pitch, and roll axes
+    // in local space. Speed is measured in degrees per second.
+
+    //void setYawVelocity(float vyaw);
+    //void setPitchVelocity(float vpitch);
+    //void setRollVelocity(float vroll);
+    //float getYawVelocity();
+    //float getPitchVelocity();
+    //float getRollVelocity();
+    //void setAngularVelocity(Vector vangular);
+    //Vector *getAngularVelocity();
+
+    //void setCollideNone();
+    //void setCollideSphere(float radius);
     //void setCollideEllipse(...);
     //void setCollideBox(...);
     //void setCollideCylinder(...);
+    //int getCollideType();
 
     //void setScale(float scale);
+
+    // These set the entity's rotation speed around the X, Y, or Z axis in world space
+    // Speed is measured in degrees per second.
+    // These are deprecated in favor of angular velocity methods below.
+    //void setRotation(Vector rotation);
+    //void setRotation(float x, float y, float z);
+    //void setRotationX(float x);
+    //void setRotationY(float y);
+    //void setRotationZ(float z);
+    //Vector *getRotation();
+    //float getRotationX();
+    //float getRotationY();
+    //float getRotationZ();
 
     // COLLISION CALL HIERARCHY
     // bool collide(physent *d, const vec &dir, float cutoff, bool playercol, bool insideplayercol)
@@ -82,11 +294,14 @@ public:
     //             plcollide<mpr::EntOBB, mpr::EntCylinder>(d, dir, o)
 
 protected:
-   float x_, y_, z_;
     char *model_name_;
-    void *dyn_entity_;
-//public:
-//    Game *game_;
+    entity_struct *entity_;
+    // Eventual Member Variables to replace entity_struct fields
+    int collide_type_;
+    Vector position_; // x, y, z
+    Vector velocity_; // x, y, z
+    Vector orientation_; // yaw, pitch, roll
+    Vector angular_velocity_; // yaw, pitch, roll
 };
 
-#endif // ENTITY_H_LIB_INCLUDED
+#endif // ENTITY_H_INCLUDED

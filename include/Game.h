@@ -10,7 +10,6 @@ public:
     virtual ~Game();
 
     virtual bool initialize(Game *gamep, int argc, char **argv);
-    //bool initialize(int mode);
     //bool setMode(int mode);
     //int getMode();
 
@@ -28,6 +27,7 @@ public:
     // Insert an entity into the game at the specified position.
     int addEntity(Entity *entity, Vector pos, Vector dir);
 
+    // Start the game engine's main loop.
     void start();
 
     virtual void processKey(int code, bool isdown, int modstate);
@@ -45,7 +45,6 @@ public:
     //void moveCamera(Vector pos);
     //void moveCamera(Vector pos, Vector dir);
     //void rotateCamera(Vector dir);
-
     //void connectCamera(Entity *entity);
     //void connectCamera(Entity *entity, int mode);
     //void disconnectCamera();

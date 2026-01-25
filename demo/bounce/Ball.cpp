@@ -3,10 +3,14 @@
 #include <cmath>
 #include "Ball.h"
 
+extern int frame_count;
+
 Ball::Ball()
 {
-    xdir = ((rand() % 60) / 60.0 + 0.1) * ((rand()%2)*2-1.0);
-    ydir = ((rand() % 60) / 60.0 + 0.1) * ((rand()%2)*2-1.0);
+    setXVelocity(((float) (rand() % MAX_SPEED) + 5.0) * ((rand()%2)*2-1.0));
+    setYVelocity(((float) (rand() % MAX_SPEED) + 5.0) * ((rand()%2)*2-1.0));
+    last_collided_with_id = -1;
+    last_collision_frame = -1;
 }
 
 Ball::~Ball()
@@ -16,27 +20,42 @@ Ball::~Ball()
 void Ball::update(int curtime)
 {
     Ball *ball = NULL;
-    int result = checkMove(xdir, ydir, 0, (Entity **) &ball);
+    int result = checkMove(curtime, (Entity **) &ball);
     if (result | 1) {
-        if (checkCollision(xdir, 0, 0)) {
-            xdir *= -1.0;
+        float xmove = getXVelocity() * curtime / 1000.0f;
+        float ymove = getYVelocity() * curtime / 1000.0f;
+        if (checkCollision(xmove, 0, 0)) {
+            setXVelocity(getXVelocity() * -1.0);
         }
-        if (checkCollision(0, ydir, 0)) {
-            ydir *= -1.0;
+        if (checkCollision(0, ymove, 0)) {
+            setYVelocity(getYVelocity() * -1.0);
         }
-        // TDP unstick from wall... need to fix this
-        setPosition(getX()+xdir, getY()+ydir, 508);
+        // Unstick from wall
+        setPosition(getX()+xmove, getY()+ymove, 508);
     }
     if (ball) {
-        //collideWith(*ball);
-        resolveCollision(*ball);
+        //collideWith(curtime, *ball);
+        resolveCollision(curtime, *ball);
         capSpeeds();
         ball->capSpeeds();
     }
 }
 
-void Ball::collideWith(Ball &other)
+void Ball::collideWith(int curtime, Ball &other)
 {
+    printf("Frame %d Collision Detected!\n", frame_count);
+
+    // Make sure the balls separate before trigging another collision
+    if ((this->last_collided_with_id == other.ball_id && this->last_collision_frame == frame_count - 1) ||
+        (other.last_collided_with_id == this->ball_id && other.last_collision_frame == frame_count - 1))
+    {
+        this->last_collided_with_id = other.ball_id;
+        this->last_collision_frame = frame_count;
+        other.last_collided_with_id = this->ball_id;
+        other.last_collision_frame = frame_count;
+        return;
+    }
+
     float ax = getX();
     float ay = getY();
     float bx = other.getX();
@@ -50,14 +69,15 @@ void Ball::collideWith(Ball &other)
         nx = 1.0f; ny = 0.0f;
         dist2 = 1.0f;
     }
+    //float dist = std::sqrt(dist2) * (1000.0f / (float) curtime);
     float dist = std::sqrt(dist2);
     nx /= dist; ny /= dist; // unit normal from A to B
 
     // Velocities
-    float v1x = xdir;
-    float v1y = ydir;
-    float v2x = other.xdir;
-    float v2y = other.ydir;
+    float v1x = getXVelocity();
+    float v1y = getYVelocity();
+    float v2x = other.getXVelocity();
+    float v2y = other.getYVelocity();
 
     // Decompose velocities into normal and tangential components
     float v1n = v1x*nx + v1y*ny;
@@ -73,46 +93,72 @@ void Ball::collideWith(Ball &other)
     float v2n_after = v1n;
 
     // Reconstruct final velocities
-    xdir = v1t_x + v1n_after*nx;
-    ydir = v1t_y + v1n_after*ny;
+    setXVelocity(v1t_x + v1n_after*nx);
+    setYVelocity(v1t_y + v1n_after*ny);
 
-    other.xdir = v2t_x + v2n_after*nx;
-    other.ydir = v2t_y + v2n_after*ny;
+    other.setXVelocity(v2t_x + v2n_after*nx);
+    other.setYVelocity(v2t_y + v2n_after*ny);
+
+    this->last_collided_with_id = other.ball_id;
+    this->last_collision_frame = frame_count;
+    other.last_collided_with_id = this->ball_id;
+    other.last_collision_frame = frame_count;
 }
 
 
-void Ball::resolveCollision(Ball& other)
+void Ball::resolveCollision(int curtime, Ball& other)
 {
-    // 1. Calculate the vector between the two ball centers
+    printf("Frame %d Collision Detected!\n", frame_count);
+
+    // Make sure the balls separate before trigging another collision
+    if ((this->last_collided_with_id == other.ball_id && this->last_collision_frame == frame_count - 1) ||
+        (other.last_collided_with_id == this->ball_id && other.last_collision_frame == frame_count - 1))
+    {
+        this->last_collided_with_id = other.ball_id;
+        this->last_collision_frame = frame_count;
+        other.last_collided_with_id = this->ball_id;
+        other.last_collision_frame = frame_count;
+        return;
+    }
+
+    // Calculate the vector between the two ball centers
     float dx = other.getX() - this->getX();
     float dy = other.getY() - this->getY();
     float distance = std::sqrt(dx * dx + dy * dy);
-
     if (distance == 0) return; // Prevent division by zero
 
-    // 2. Normal vector (direction of collision)
+    // Normal vector (direction of collision)
     float nx = dx / distance;
     float ny = dy / distance;
 
-    // 3. Dot product of the velocities and the normal
-    // This represents the magnitude of motion along the collision axis
-    float p1 = this->xdir * nx + this->ydir * ny;
-    float p2 = other.xdir * nx + other.ydir * ny;
+    // Decompose velocities into normal and tangential components
+    float v1n = this->getXVelocity() * nx + this->getYVelocity() * ny;
+    float v2n = other.getXVelocity() * nx + other.getYVelocity() * ny;
 
-    // 4. Swap the components along the normal (perfectly elastic collision)
-    float efficiency = p1 - p2;
+    // Tangential components are unchanged
+    float v1tx = this->getXVelocity() - v1n * nx;
+    float v1ty = this->getYVelocity() - v1n * ny;
+    float v2tx = other.getXVelocity() - v2n * nx;
+    float v2ty = other.getYVelocity() - v2n * ny;
 
-    this->xdir -= efficiency * nx;
-    this->ydir -= efficiency * ny;
-    other.xdir += efficiency * nx;
-    other.ydir += efficiency * ny;
+    // For equal masses, swap the normal components of velocity
+    this->setXVelocity(v1tx + v2n * nx);
+    this->setYVelocity(v1ty + v2n * ny);
+    other.setXVelocity(v2tx + v1n * nx);
+    other.setYVelocity(v2ty + v1n * ny);
+
+    this->last_collided_with_id = other.ball_id;
+    this->last_collision_frame = frame_count;
+    other.last_collided_with_id = this->ball_id;
+    other.last_collision_frame = frame_count;
 }
 
 void Ball::capSpeeds()
 {
-    const float MAX_SPEED = 1.0f;
-    if (xdir > MAX_SPEED) xdir = MAX_SPEED;
-    else if (xdir < -MAX_SPEED) xdir = -MAX_SPEED;
-    if (ydir > MAX_SPEED) ydir = MAX_SPEED;
-    else if (ydir < -MAX_SPEED) ydir = -MAX_SPEED;
+    float currentXVel = getXVelocity();
+    float currentYVel = getYVelocity();
+    if (currentXVel > (float) MAX_SPEED) setXVelocity((float) MAX_SPEED);
+    else if (currentXVel < -(float) MAX_SPEED) setXVelocity(-(float) MAX_SPEED);
+    if (currentYVel > (float) MAX_SPEED) setYVelocity((float) MAX_SPEED);
+    else if (currentYVel < -(float) MAX_SPEED) setYVelocity(-(float) MAX_SPEED);
 }

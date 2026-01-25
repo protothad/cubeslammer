@@ -9,6 +9,7 @@ struct Vector
     {
         struct { float x, y, z; };
         struct { float r, g, b; };
+        struct { float yaw, pitch, roll; };
         float v[3];
     };
 
@@ -156,6 +157,32 @@ struct Vector
         return Vector(((color>>16)&0xFF)*(1.0f/255.0f), ((color>>8)&0xFF)*(1.0f/255.0f), (color&0xFF)*(1.0f/255.0f));
     }
 
+};
+
+
+struct entity_struct                              // base entity type, can be affected by physics
+{
+    Vector o, vel, falling;                       // origin, velocity
+    Vector deltapos, newpos;                      // movement interpolation
+    float yaw, pitch, roll;
+    float maxspeed;                               // cubes per second, 100 for player
+    float radius, eyeheight, maxheight, aboveeye; // bounding box size
+    float xradius, yradius, zmargin;
+    Vector floor;                                 // the normal of floor the dynent is on
+
+    unsigned short timeinair;
+    unsigned char inwater;
+    bool jumping;
+    signed char move, strafe, crouching;
+
+    unsigned char physstate;                    // one of PHYS_* above
+    unsigned char state, editstate;             // one of CS_* above
+    unsigned char type;                         // one of ENT_* above
+    unsigned char collidetype;                  // one of COLLIDE_* above
+
+    bool blocked;                               // used by physics to signal ai
+
+    void *backref;                              // reference back to our wrapper class
 };
 
 #endif // GEOMETRY_H_INCLUDED
