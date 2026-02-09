@@ -2,6 +2,9 @@
 #define ENTITY_H_INCLUDED
 
 #include "Geometry.h"
+#include "Model.h"
+
+#define dEnt ((dynent *) entity_)
 
 class Entity
 {
@@ -22,6 +25,13 @@ public:
     //int *getSubEntityCount();
     //int addSubEntity(Entity *subent);
     //Entity *getParentEntity();
+
+    inline void setBounds(float radius, float eyeheight, float aboveeye)
+    {
+        entity_->radius = radius;
+        entity_->eyeheight = eyeheight;
+        entity_->aboveeye = aboveeye;
+    }
 
     inline Vector *getPosition()
     {
@@ -297,11 +307,16 @@ protected:
     char *model_name_;
     entity_struct *entity_;
     // Eventual Member Variables to replace entity_struct fields
+    int entity_id_;
     int collide_type_;
     Vector position_; // x, y, z
     Vector velocity_; // x, y, z
     Vector orientation_; // yaw, pitch, roll
     Vector angular_velocity_; // yaw, pitch, roll
+    Model *model_;
+    Entity *parent_entity_;
+    Entity **sub_entities_;
+    int sub_entity_count_;
 };
 
 #endif // ENTITY_H_INCLUDED

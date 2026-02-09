@@ -93,14 +93,30 @@ struct Vector
         return *this;
     }
 
+    /// Rotates the vector around the Z axis, given precomputed sine and cosine of the angle.
+    /// @param c The cosine of the rotation angle.
+    /// @param s The sine of the rotation angle.
     Vector &rotate_around_z(float c, float s) { float rx = x, ry = y; x = c*rx-s*ry; y = c*ry+s*rx; return *this; }
+    /// Rotates the vector around the X axis, given precomputed sine and cosine of the angle.
+    /// @param c The cosine of the rotation angle.
+    /// @param s The sine of the rotation angle.
     Vector &rotate_around_x(float c, float s) { float ry = y, rz = z; y = c*ry-s*rz; z = c*rz+s*ry; return *this; }
+    /// Rotates the vector around the Y axis, given precomputed sine and cosine of the angle.
+    /// @param c The cosine of the rotation angle.
+    /// @param s The sine of the rotation angle.
     Vector &rotate_around_y(float c, float s) { float rx = x, rz = z; x = c*rx+s*rz; z = c*rz-s*rx; return *this; }
 
+    /// Rotates the vector around the Z axis by the given angle in radians.
     Vector &rotate_around_z(float angle) { return rotate_around_z(cosf(angle), sinf(angle)); }
+    /// Rotates the vector around the X axis by the given angle in radians.
     Vector &rotate_around_x(float angle) { return rotate_around_x(cosf(angle), sinf(angle)); }
+    /// Rotates the vector around the Y axis by the given angle in radians.
     Vector &rotate_around_y(float angle) { return rotate_around_y(cosf(angle), sinf(angle)); }
 
+    /// Rotates the vector around an arbitrary axis `d`, given precomputed sine and cosine of the angle.
+    /// @param c The cosine of the rotation angle.
+    /// @param s The sine of the rotation angle.
+    /// @param d The axis of rotation.
     Vector &rotate(float c, float s, const Vector &d)
     {
         *this = Vector(x*(d.x*d.x*(1-c)+c) + y*(d.x*d.y*(1-c)-d.z*s) + z*(d.x*d.z*(1-c)+d.y*s),
@@ -108,6 +124,9 @@ struct Vector
                     x*(d.x*d.z*(1-c)-d.y*s) + y*(d.y*d.z*(1-c)+d.x*s) + z*(d.z*d.z*(1-c)+c));
         return *this;
     }
+    /// Rotates the vector around an arbitrary axis `d` by the given angle in radians.
+    /// @param angle The rotation angle in radians.
+    /// @param d The axis of rotation.
     Vector &rotate(float angle, const Vector &d) { return rotate(cosf(angle), sinf(angle), d); }
 
     void orthogonal(const Vector &d)
@@ -159,6 +178,9 @@ struct Vector
 
 };
 
+#define MAX_ANIM_PARTS 3
+#define NUM_GUNS 2   // TDP: this has to match NUMGUNS as defined in gamecore.h
+#define MAX_STR_LEN 260
 
 struct entity_struct                              // base entity type, can be affected by physics
 {
@@ -183,6 +205,63 @@ struct entity_struct                              // base entity type, can be af
     bool blocked;                               // used by physics to signal ai
 
     void *backref;                              // reference back to our wrapper class
+};
+
+struct animinfo_struct // description of a character's animation
+{
+    int anim, frame, range, basetime;
+    float speed;
+    uint varseed;
+};
+
+struct animinterpinfo_struct // used for animation blending of animated characters
+{
+    animinfo_struct prev, cur;
+    int lastswitch;
+    void *lastmodel;
+};
+
+struct dynent_struct : entity_struct
+{
+    bool k_left, k_right, k_up, k_down;         // see input code
+
+    animinterpinfo_struct animinterp[MAX_ANIM_PARTS];
+    void *ragdoll;
+    void *query;
+    int lastrendered;
+};
+
+// inherited by gameent and server clients
+struct gamestate_struct
+{
+    int health, maxhealth;
+    int gunselect, gunwait;
+    int ammo[NUM_GUNS];
+    int aitype, skill;
+};
+
+struct gameent_struct : dynent_struct, gamestate_struct
+{
+    int weight;                         // affects the effectiveness of hitpush
+    int clientnum, privilege, lastupdate, plag, ping;
+    int lifesequence;                   // sequence id for each respawn, used in damage test
+    int respawned, suicided;
+    int lastpain;
+    int lastaction, lastattack;
+    int attacking;
+    int lasttaunt;
+    int lastpickup, lastpickupmillis, flagpickup;
+    int frags, flags, deaths, totaldamage, totalshots;
+    void *edit;
+    float deltayaw, deltapitch, deltaroll, newyaw, newpitch, newroll;
+    int smoothmillis;
+
+    char name[MAX_STR_LEN], info[MAX_STR_LEN];
+    int team, playermodel, playercolor;
+    void *ai;
+    int ownernum, lastnode;
+
+    Vector muzzle;
 };
 
 #endif // GEOMETRY_H_INCLUDED

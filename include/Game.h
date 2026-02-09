@@ -18,6 +18,8 @@ public:
     // Override this to add additional custom game behavior.
     virtual void update(int curtime);
 
+    virtual void updateEntities(int curtime);
+
     // Called periodically by the game engine.
     // Loops through all entities, calling their render method.
     virtual void render();

@@ -3,7 +3,7 @@
 #include "FpsGame.h"
 #include "Entity.h"
 
-int engine_main(int argc, char **argv);
+//int engine_main(int argc, char **argv);
 
 extern Game *cs_game_obj;
 extern vector<Entity *> cs_game_entities;
@@ -34,6 +34,7 @@ void FpsGame::render()
 {
     // Call the original Tesseract render routine
     game::rendergame();
+    Game::render(); // TDP: maybe move this into rendergame()?
 }
 
 

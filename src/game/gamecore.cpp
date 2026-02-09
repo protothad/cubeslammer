@@ -234,8 +234,10 @@ namespace game
         ai::update();
         moveragdolls();
         gets2c();
-        // TDP Call any custom game update code
-        //if (game_obj) game_obj->update(curtime);
+
+        // Call any custom game update code
+        if (cs_game_obj) cs_game_obj->updateEntities(curtime);
+
         if(connected)
         {
             if(player1->state == CS_DEAD)
