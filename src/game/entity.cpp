@@ -5,12 +5,14 @@
 #include "Entity.h"
 #include "Game.h"
 
-#define dEnt ((dynent *) entity_)
 extern vector<Entity *> cs_game_entities;
 
 Entity::Entity()
 {
+    printf("TDP: Entity constructor\n");
+    model_name_ = NULL;
     entity_ = (entity_struct *) new dynent;
+    printf("TDP: entity type=%d radius=%f eye=%f above eye=%f\n", entity_->type, entity_->radius, entity_->eyeheight, entity_->aboveeye);
 }
 
 
@@ -23,6 +25,7 @@ Entity::~Entity()
 
 void Entity::update(int timeslice)
 {
+    printf("TDP: Entity update with timeslice %d\n", timeslice);
 }
 
 

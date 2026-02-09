@@ -32,12 +32,16 @@ bool Game::initialize(Game *gamep, int argc, char **argv)
 
 void Game::update(int timeslice)
 {
+    updateEntities(timeslice);
+}
+
+void Game::updateEntities(int timeslice)
+{
     int len = cs_game_entities.length();
     for (int k=0; k<len; k++) {
         cs_game_entities[k]->update(timeslice);
     }
 }
-
 
 void Game::render()
 {

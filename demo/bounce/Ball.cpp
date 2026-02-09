@@ -34,14 +34,14 @@ void Ball::update(int curtime)
         setPosition(getX()+xmove, getY()+ymove, 508);
     }
     if (ball) {
-        //collideWith(curtime, *ball);
-        resolveCollision(curtime, *ball);
+        //collideWith(*ball);
+        resolveCollision(*ball);
         capSpeeds();
         ball->capSpeeds();
     }
 }
 
-void Ball::collideWith(int curtime, Ball &other)
+void Ball::collideWith(Ball &other)
 {
     printf("Frame %d Collision Detected!\n", frame_count);
 
@@ -69,7 +69,6 @@ void Ball::collideWith(int curtime, Ball &other)
         nx = 1.0f; ny = 0.0f;
         dist2 = 1.0f;
     }
-    //float dist = std::sqrt(dist2) * (1000.0f / (float) curtime);
     float dist = std::sqrt(dist2);
     nx /= dist; ny /= dist; // unit normal from A to B
 
@@ -106,7 +105,7 @@ void Ball::collideWith(int curtime, Ball &other)
 }
 
 
-void Ball::resolveCollision(int curtime, Ball& other)
+void Ball::resolveCollision(Ball& other)
 {
     printf("Frame %d Collision Detected!\n", frame_count);
 

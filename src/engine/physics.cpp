@@ -1819,11 +1819,14 @@ bool moveplayer(physent *pl, int moveres, bool local, int curtime)
     bool floating = pl->type==ENT_PLAYER && (pl->state==CS_EDITING || pl->state==CS_SPECTATOR);
     float secs = curtime/1000.f;
 
+    //printf("TDP: A o=(%.2f %.2f %.2f) vel=(%.2f %.2f %.2f) fall=(%.2f %.2f %.2f) state=%d\n", pl->o.x, pl->o.y, pl->o.z, pl->vel.x, pl->vel.y, pl->vel.z,  pl->falling.x, pl->falling.y, pl->falling.z, pl->physstate);
+
     // apply gravity
     if(!floating) modifygravity(pl, water, curtime);
     // apply any player generated changes in velocity
     modifyvelocity(pl, local, water, floating, curtime);
 
+    //printf("TDP: B o=(%.2f %.2f %.2f) vel=(%.2f %.2f %.2f) fall=(%.2f %.2f %.2f) state=%d\n", pl->o.x, pl->o.y, pl->o.z, pl->vel.x, pl->vel.y, pl->vel.z,  pl->falling.x, pl->falling.y, pl->falling.z, pl->physstate);
     vec d(pl->vel);
     if(!floating && water) d.mul(0.5f);
     d.add(pl->falling);
@@ -1873,7 +1876,12 @@ bool moveplayer(physent *pl, int moveres, bool local, int curtime)
     else if(pl->inwater && !water) game::physicstrigger(pl, local, 0, 1, pl->inwater);
     pl->inwater = water ? material&MATF_VOLUME : MAT_AIR;
 
-    if(pl->state==CS_ALIVE && (pl->o.z < 0 || material&MAT_DEATH)) game::suicide(pl);
+    if(pl->state==CS_ALIVE && (pl->o.z < 0 || material&MAT_DEATH)) {
+        // TODO: Hook custom death handling here - TDP
+        printf("TDP: Player death\n");
+        pl->state = CS_DEAD;
+        // TDP game::suicide(pl);
+    }
 
     return true;
 }
@@ -1909,6 +1917,8 @@ void interppos(physent *pl)
 
 void moveplayer(physent *pl, int moveres, bool local)
 {
+    //printf("TDP: 1 o=(%.2f %.2f %.2f) vel=(%.2f %.2f %.2f) fall=(%.2f %.2f %.2f) state=%d\n", pl->o.x, pl->o.y, pl->o.z, pl->vel.x, pl->vel.y, pl->vel.z,  pl->falling.x, pl->falling.y, pl->falling.z, pl->physstate);
+
     if(physsteps <= 0)
     {
         if(local) interppos(pl);

@@ -314,6 +314,8 @@ namespace game
 
         if(!m_mp(gamemode) || f==at) f->hitpush(damage, vel, at, atk);
 
+        // TDP insert non player entity handling here (ENT_CUSTOM?)
+
         if(!m_mp(gamemode)) damaged(damage, f, at);
         else
         {
