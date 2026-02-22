@@ -23,11 +23,13 @@ public:
     // Called periodically by the game engine.
     // Loops through all entities, calling their render method.
     virtual void render();
-
+    
     // Insert an entity into the game.
-    int addEntity(Entity *entity);
+    static int addEntity(Entity *entity);
     // Insert an entity into the game at the specified position.
-    int addEntity(Entity *entity, Vector pos, Vector dir);
+    static int addEntity(Entity *entity, Vector pos, Vector dir);
+    // Replace an existing entity with a new one.
+    static int replaceEntity(Entity *original, Entity *replacement);
 
     // Start the game engine's main loop.
     void start();

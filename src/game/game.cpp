@@ -56,6 +56,7 @@ int Game::addEntity(Entity *entity)
 {
     //entity->game_ = cs_game_obj;
     // TODO: Wrap this with exception handling
+    entity->setID(cs_game_entities.length());
     cs_game_entities.add(entity);
     return 0;
 }
@@ -69,6 +70,22 @@ int Game::addEntity(Entity *entity, Vector pos, Vector dir)
     addEntity(entity);
     return 0;
 }
+
+// Replace an existing entity with a new one, preserving the original's
+// position, orientation, and velocity.
+int Game::replaceEntity(Entity *original, Entity *replacement)
+{
+    cs_game_entities[original->getID()] = replacement;
+    replacement->setID(original->getID());
+    replacement->setPosition(*original->getPosition());
+    replacement->setOrientation(Vector(original->getYaw(), original->getPitch(), original->getRoll()));
+    replacement->setVelocity(*original->getVelocity());
+    //delete original;
+    original->setEntityType(-1); // mark original for deletion in next update loop
+
+    return 0;
+}
+
 
 void Game::start()
 {

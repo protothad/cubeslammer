@@ -300,6 +300,11 @@ namespace game
 
     void hit(int damage, dynent *d, gameent *at, const vec &vel, int atk, float info1, int info2 = 1)
     {
+        printf("TDP: ---- HIT! ----\n");
+
+        if (d->backref) {
+            ((Entity *)d->backref)->onHit(damage, (Entity *)at->backref, (Vector &) vel, atk, info1);
+        }
         if(at==player1 && d!=at)
         {
             extern int hitsound;
@@ -644,6 +649,8 @@ namespace game
 
     void shoot(gameent *d, const vec &targ)
     {
+        //printf("TDP: Shot fired!\n");
+
         int prevaction = d->lastaction, attacktime = lastmillis-prevaction;
         if(attacktime<d->gunwait) return;
         d->gunwait = 0;

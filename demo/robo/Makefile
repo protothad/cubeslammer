@@ -9,6 +9,7 @@ CLIENT_LIBS= -lcubeslammer -L../../src/enet -lenet -L/usr/X11R6/lib -lX11 `sdl2-
 CLIENT_OBJS= \
 	robo.o \
         Robot.o \
+        Scrap.o \
 	MyGame.o
 
 default: robo

@@ -21,8 +21,27 @@ void MyGame::updateEntities(int curtime)
     if (countdown <= 0) {
         printf("Countdown reached!\n");
         Robot *robot = new Robot();
-        robot->loadModel("mapmodel/nobiax/gaz_tank");
-        //robot->loadModel("mapmodel/obj_sphere");
+        //robot->loadModel("mapmodel/nobiax/gaz_tank");
+        switch (frame_count % 6) {
+            case 0:
+                robot->loadModel("mapmodel/pawn");
+                break;
+            case 1:
+                robot->loadModel("mapmodel/rook");
+                break;
+            case 2:
+                robot->loadModel("mapmodel/bishop");
+                break;
+            case 3:
+                robot->loadModel("mapmodel/knight");
+                break;
+            case 4:
+                robot->loadModel("mapmodel/queen");
+                break;
+            case 5:
+                robot->loadModel("mapmodel/king");
+                break;
+        }
         robot->setPosition(512,512,540);
         if (addEntity(robot) == 0) {
             printf("Added robot entity.\n");
