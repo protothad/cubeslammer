@@ -27,6 +27,20 @@ void FpsGame::update(int curtime)
 {
     // Call the original Tesseract update routine
     game::updateworld();
+    int k = 0;
+    while (k < cs_game_entities.length()) {
+        Entity *entity = cs_game_entities[k];
+        if (entity->getEntityType() == -1) {
+            cs_game_entities.remove(k);
+            delete entity;
+            if (k < cs_game_entities.length()) {
+                cs_game_entities[k]->setID(k);
+            }
+        } else {
+            k++;
+        }
+    }
+
 }
 
 

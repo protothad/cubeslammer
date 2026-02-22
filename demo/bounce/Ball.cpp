@@ -7,6 +7,7 @@ extern int frame_count;
 
 Ball::Ball()
 {
+    initialize();
     setXVelocity(((float) (rand() % MAX_SPEED) + 5.0) * ((rand()%2)*2-1.0));
     setYVelocity(((float) (rand() % MAX_SPEED) + 5.0) * ((rand()%2)*2-1.0));
     last_collided_with_id = -1;

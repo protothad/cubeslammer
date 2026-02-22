@@ -13,9 +13,12 @@ public:
     //Entity(... params ...);
     virtual ~Entity();
 
+    virtual void initialize();
     virtual void update(int timeslice);
     virtual void render();
     
+    //entity_struct *getEntity();
+
     bool loadModel(const char *modelname); // deprecate?
     //Model *loadModel(char *modelname);
     //bool attachModel(Model *model);
@@ -25,6 +28,12 @@ public:
     //int *getSubEntityCount();
     //int addSubEntity(Entity *subent);
     //Entity *getParentEntity();
+
+    inline void setID(int id) { entity_id_ = id; }
+    inline int getID() { return entity_id_; }
+
+    inline void setEntityType(int type) { entity_type_ = type; }
+    inline int getEntityType() { return entity_type_; }
 
     inline void setBounds(float radius, float eyeheight, float aboveeye)
     {
@@ -107,7 +116,7 @@ public:
 
     inline void changePitch(float change)
     {
-        entity_->pitch = change;
+        entity_->pitch += change;
     }
 
     inline void changeYaw(float change)
@@ -144,17 +153,37 @@ public:
         entity_->roll  = orientation.roll;
     }
 
-    inline void changeOrientation(Vector rotation)
-    {
-        entity_->yaw   += rotation.yaw;
-        entity_->pitch += rotation.pitch;
-        entity_->roll  += rotation.roll;
+    inline void setOrientationFromVector(Vector direction){
+        entity_->yaw   = atan2f(-direction.x, direction.y) * 180.0f / M_PI;
+        entity_->pitch = asinf(direction.z / sqrtf(direction.x*direction.x + direction.y*direction.y + direction.z*direction.z)) * 180.0f / M_PI;
+        entity_->roll  = 0.0f;
     }
 
-    // void changeOrientation(float yaw, float pitch, float roll);
+    inline void setOrientationFromVector()
+    {
+        setOrientationFromVector(Vector(entity_->vel.x, entity_->vel.y, entity_->vel.z));
+    }
 
-    // void lookAt(Vector target);
-    // void lookAt(float x, float y, float z);
+    inline void changeOrientation(Vector rotation)
+    {
+        changeOrientation(rotation.yaw, rotation.pitch, rotation.roll);
+    }
+
+    inline void changeOrientation(float yaw, float pitch, float roll)
+    {
+        entity_->yaw   += yaw;
+        entity_->pitch += pitch;
+        entity_->roll  += roll;
+    }
+
+    inline void lookAt(Vector target) {
+        Vector direction = Vector(target).sub(entity_->o);
+        setOrientationFromVector(direction);
+    }
+
+    inline void lookAt(float x, float y, float z) {
+        lookAt(Vector(x, y, z));
+    }
 
     inline void setVelocity(Vector velocity)
     {
@@ -194,6 +223,7 @@ public:
         return entity_->vel.z;
     }
 
+    // Get the speed of the entity, which is the magnitude of the velocity vector.
     // float getSpeed();
 
     // Set the speed while maintaining direction
@@ -245,17 +275,27 @@ public:
     Entity *checkEntityCollision(float x, float y, float z);
     Entity *checkEntityCollision(Vector pos);
 
+    virtual void onHit(int damage, Entity *attacker, Vector &velocity, int attack_type, float info1);
+    virtual void onCollision(int collision_type, Entity *other_entity);
+    virtual void onImpact(int collision_type, Entity *other_entity);
+
+    // These methods rotate the entity by a specified number of degree around
+    // the X, Y, and Z axes in local space.
     //void rotate(Vector rotation);
     //void rotate(float x, float y, float z);
     //void rotateX(float x);
     //void rotateY(float y);
     //void rotateZ(float z);
+
+    // These methods attempts to rotate the entity around the X, Y, and Z axes in local
+    // space by a specified number of degrees, only rotating if it does not result in a
+    // collision. It returns CS_COLLISION_NONE, CS_COLLISION_MAP, or CS_COLLISION_ENTITY
+    // depending on the type of collision that would occur.
     //int checkRotate(Vector rotation, Entity **ent = NULL);
     //int checkRotate(float x, float y, float z, Entity **ent = NULL);
 
     // These set the entity's angular velocity around the yaw, pitch, and roll axes
     // in local space. Speed is measured in degrees per second.
-
     //void setYawVelocity(float vyaw);
     //void setPitchVelocity(float vpitch);
     //void setRollVelocity(float vroll);
@@ -265,27 +305,22 @@ public:
     //void setAngularVelocity(Vector vangular);
     //Vector *getAngularVelocity();
 
+    // Set and the entity's collision type.
+    // This determines how the entity collides with other entities and the map.
     //void setCollideNone();
     //void setCollideSphere(float radius);
     //void setCollideEllipse(...);
     //void setCollideBox(...);
     //void setCollideCylinder(...);
+
+    // Get the entity's collision type, one of CS_COLLIDE_NONE,
+    // CS_COLLIDE_SPHERE, CS_COLLIDE_ELLIPSE, CS_COLLIDE_BOX, or
+    // CS_COLLIDE_CYLINDER
     //int getCollideType();
 
+    // Multiply the entities colliosion bounds by the specified amount and also
+    // scale the model when rendering if applicable.
     //void setScale(float scale);
-
-    // These set the entity's rotation speed around the X, Y, or Z axis in world space
-    // Speed is measured in degrees per second.
-    // These are deprecated in favor of angular velocity methods below.
-    //void setRotation(Vector rotation);
-    //void setRotation(float x, float y, float z);
-    //void setRotationX(float x);
-    //void setRotationY(float y);
-    //void setRotationZ(float z);
-    //Vector *getRotation();
-    //float getRotationX();
-    //float getRotationY();
-    //float getRotationZ();
 
     // COLLISION CALL HIERARCHY
     // bool collide(physent *d, const vec &dir, float cutoff, bool playercol, bool insideplayercol)
@@ -303,15 +338,19 @@ public:
     //             plcollide<mpr::EntOBB, mpr::EntOBB>(d, dir, o)
     //             plcollide<mpr::EntOBB, mpr::EntCylinder>(d, dir, o)
 
+public:
+    entity_struct *entity_;  // TODO: make this private
+
 protected:
     char *model_name_;
-    entity_struct *entity_;
+    //entity_struct *entity_;
     // Eventual Member Variables to replace entity_struct fields
     int entity_id_;
+    int entity_type_;
     int collide_type_;
-    Vector position_; // x, y, z
-    Vector velocity_; // x, y, z
-    Vector orientation_; // yaw, pitch, roll
+    //Vector position_; // x, y, z
+    //Vector velocity_; // x, y, z
+    //Vector orientation_; // yaw, pitch, roll
     Vector angular_velocity_; // yaw, pitch, roll
     Model *model_;
     Entity *parent_entity_;

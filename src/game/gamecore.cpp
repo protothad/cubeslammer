@@ -2,6 +2,8 @@
 #include "Game.h"
 #include "World.h"
 
+extern vector<Entity *> cs_game_entities;
+
 namespace game
 {
     bool intermission = false;
@@ -628,11 +630,13 @@ namespace game
         }
     }
 
-    int numdynents() { return players.length(); }
+    int numdynents() { return players.length() + cs_game_entities.length(); }
 
     dynent *iterdynents(int i)
     {
         if(i<players.length()) return players[i];
+        i -= players.length();
+        if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->entity_;
         return NULL;
     }
 

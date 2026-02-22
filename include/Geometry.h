@@ -3,6 +3,21 @@
 
 #include <math.h>
 
+enum {
+    CS_COLLISION_NONE = 0,
+    CS_COLLISION_MAP = 1,
+    CS_COLLISION_ENTITY = 2,
+    CS_COLLISION_AVOID = 3
+};
+
+enum {
+    CS_COLLIDE_NONE = 0,
+    CS_COLLIDE_SPHERE = 1,
+    CS_COLLIDE_ELLIPSE = 2,
+    CS_COLLIDE_BOX = 3,
+    CS_COLLIDE_CYLINDER = 4
+};
+
 struct Vector
 {
     union

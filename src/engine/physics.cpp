@@ -510,7 +510,7 @@ const vector<physent *> &checkdynentcache(int x, int y)
     loopi(numdyns)
     {
         dynent *d = game::iterdynents(i);
-        if(d->state != CS_ALIVE ||
+        if(!d || d->state != CS_ALIVE ||
            d->o.x+d->radius <= dx || d->o.x-d->radius >= dx+dsize ||
            d->o.y+d->radius <= dy || d->o.y-d->radius >= dy+dsize)
             continue;
@@ -1431,7 +1431,7 @@ foundfloor:
     return found;
 }
 
-bool move(physent *d, vec &dir)
+bool move(physent *d, vec &dir, physent **colent = NULL)
 {
     vec old(d->o);
     bool collided = false, slidecollide = false;
@@ -1439,6 +1439,9 @@ bool move(physent *d, vec &dir)
     d->o.add(dir);
     if(collide(d, dir))
     {
+        if(colent && collideplayer) {
+            *colent = collideplayer;
+        }
         obstacle = collidewall;
         /* check to see if there is an obstacle that would prevent this one from being used as a floor (or ceiling bump) */
         if(d->type==ENT_PLAYER && ((collidewall.z>=SLOPEZ && dir.z<0) || (collidewall.z<=-SLOPEZ && dir.z>0)) && (dir.x || dir.y) && collide(d, vec(dir.x, dir.y, 0)))
@@ -1453,7 +1456,10 @@ bool move(physent *d, vec &dir)
         {
             d->o = old;
             d->zmargin = 0;
-            if(trystepup(d, dir, obstacle, STAIRHEIGHT, d->physstate == PHYS_SLOPE || d->physstate == PHYS_FLOOR ? d->floor : vec(collidewall))) return true;
+            if(trystepup(d, dir, obstacle, STAIRHEIGHT, d->physstate == PHYS_SLOPE || d->physstate == PHYS_FLOOR ? d->floor : vec(collidewall))) {
+                //if (*colent) printf("TDP: stepped up onto entity %p\n", (void *)*colent);
+                return true;
+            }
         }
         else
         {
@@ -1468,7 +1474,10 @@ bool move(physent *d, vec &dir)
         if(collide(d, vec(0, 0, -1), SLOPEZ))
         {
             d->o = old;
-            if(trystepup(d, dir, vec(0, 0, 1), STAIRHEIGHT, vec(collidewall))) return true;
+            if(trystepup(d, dir, vec(0, 0, 1), STAIRHEIGHT, vec(collidewall))) {
+                //if (*colent) printf("TDP: stepped up onto entity %p\n", (void *)*colent);
+                return true;
+            }
             d->o.add(dir);
         }
     }
@@ -1812,14 +1821,13 @@ void modifygravity(physent *pl, bool water, int curtime)
 // moveres indicated the physics precision (which is lower for monsters and multiplayer prediction)
 // local is false for multiplayer prediction
 
-bool moveplayer(physent *pl, int moveres, bool local, int curtime)
+bool moveplayer(physent *pl, int moveres, bool local, int curtime, physent **colent)
 {
+    if(colent) *colent = NULL;
     int material = lookupmaterial(vec(pl->o.x, pl->o.y, pl->o.z + (3*pl->aboveeye - pl->eyeheight)/4));
     bool water = isliquid(material&MATF_VOLUME);
     bool floating = pl->type==ENT_PLAYER && (pl->state==CS_EDITING || pl->state==CS_SPECTATOR);
     float secs = curtime/1000.f;
-
-    //printf("TDP: A o=(%.2f %.2f %.2f) vel=(%.2f %.2f %.2f) fall=(%.2f %.2f %.2f) state=%d\n", pl->o.x, pl->o.y, pl->o.z, pl->vel.x, pl->vel.y, pl->vel.z,  pl->falling.x, pl->falling.y, pl->falling.z, pl->physstate);
 
     // apply gravity
     if(!floating) modifygravity(pl, water, curtime);
@@ -1833,6 +1841,7 @@ bool moveplayer(physent *pl, int moveres, bool local, int curtime)
     d.mul(secs);
 
     pl->blocked = false;
+    int collisions = 0;
 
     if(floating)                // just apply velocity
     {
@@ -1848,10 +1857,10 @@ bool moveplayer(physent *pl, int moveres, bool local, int curtime)
     {
         const float f = 1.0f/moveres;
         const int timeinair = pl->timeinair;
-        int collisions = 0;
+        //int collisions = 0;
 
         d.mul(f);
-        loopi(moveres) if(!move(pl, d) && ++collisions<5) i--; // discrete steps collision detection & sliding
+        loopi(moveres) if(!move(pl, d, colent) && ++collisions<5) i--; // discrete steps collision detection & sliding
         if(timeinair > 800 && !pl->timeinair && !water) // if we land after long time must have been a high jump, make thud sound
         {
             game::physicstrigger(pl, local, -1, 0);
@@ -1878,12 +1887,13 @@ bool moveplayer(physent *pl, int moveres, bool local, int curtime)
 
     if(pl->state==CS_ALIVE && (pl->o.z < 0 || material&MAT_DEATH)) {
         // TODO: Hook custom death handling here - TDP
-        printf("TDP: Player death\n");
+        printf("TDP: Player death, z=%f\n", pl->o.z);
         pl->state = CS_DEAD;
+        // TODO: fix this?
         // TDP game::suicide(pl);
     }
 
-    return true;
+    return (collisions == 0);
 }
 
 int physsteps = 0, physframetime = PHYSFRAMETIME, lastphysframe = 0;
@@ -1911,30 +1921,34 @@ void interppos(physent *pl)
     if(diff <= 0 || !physinterp) return;
 
     vec deltapos(pl->deltapos);
-    deltapos.mul(min(diff, physframetime)/float(physframetime));
+    //deltapos.mul(min(diff, physframetime)/float(physframetime));
+    deltapos.mul(diff/float(physframetime));  // TDP A.I. recommended change
     pl->o.add(deltapos);
 }
 
-void moveplayer(physent *pl, int moveres, bool local)
+bool moveplayer(physent *pl, int moveres, bool local)
 {
     //printf("TDP: 1 o=(%.2f %.2f %.2f) vel=(%.2f %.2f %.2f) fall=(%.2f %.2f %.2f) state=%d\n", pl->o.x, pl->o.y, pl->o.z, pl->vel.x, pl->vel.y, pl->vel.z,  pl->falling.x, pl->falling.y, pl->falling.z, pl->physstate);
+    bool collided = false;
 
     if(physsteps <= 0)
     {
         if(local) interppos(pl);
-        return;
+        return false;
     }
 
     if(local) pl->o = pl->newpos;
     loopi(physsteps-1) moveplayer(pl, moveres, local, physframetime);
     if(local) pl->deltapos = pl->o;
-    moveplayer(pl, moveres, local, physframetime);
+    collided = moveplayer(pl, moveres, local, physframetime);
     if(local)
     {
         pl->newpos = pl->o;
         pl->deltapos.sub(pl->newpos);
         interppos(pl);
     }
+
+    return !collided;
 }
 
 bool bounce(physent *d, float elasticity, float waterfric, float grav)
