@@ -17,8 +17,6 @@ public:
     virtual void update(int timeslice);
     virtual void render();
     
-    //entity_struct *getEntity();
-
     bool loadModel(const char *modelname); // deprecate?
     //Model *loadModel(char *modelname);
     //bool attachModel(Model *model);
@@ -28,6 +26,10 @@ public:
     //int *getSubEntityCount();
     //int addSubEntity(Entity *subent);
     //Entity *getParentEntity();
+
+    // This returns a pointer to the entity_struct used by the underlying Tesseract engine.
+    // It will likely become deprecated as functionality moves into the Entity class itself.
+    inline void *getDynent() { return entity_; }
 
     inline void setID(int id) { entity_id_ = id; }
     inline int getID() { return entity_id_; }
@@ -212,25 +214,41 @@ public:
     {
         return entity_->vel.x;
     }
-    
+
     inline float getYVelocity()
     {
         return entity_->vel.y;
     }
-    
+
     inline float getZVelocity()
     {
         return entity_->vel.z;
     }
 
     // Get the speed of the entity, which is the magnitude of the velocity vector.
-    // float getSpeed();
+    inline float getSpeed()
+    {
+        float vx = entity_->vel.x, vy = entity_->vel.y, vz = entity_->vel.z;
+        return sqrtf(vx*vx + vy*vy + vz*vz);
+    }
 
     // Set the speed while maintaining direction
-    // void setSpeed(float speed);
+    inline void setSpeed(float speed)
+    {
+        float current = getSpeed();
+        if (current > 0.0f) {
+            float scale = speed / current;
+            entity_->vel.x *= scale;
+            entity_->vel.y *= scale;
+            entity_->vel.z *= scale;
+        }
+    }
 
     // Increment or decrement speed while maintaining direction
-    // void changeSpeed(float delta);
+    inline void changeSpeed(float delta)
+    {
+        setSpeed(getSpeed() + delta);
+    }
 
     inline void move(int timeslice)
     {
@@ -279,13 +297,80 @@ public:
     virtual void onCollision(int collision_type, Entity *other_entity);
     virtual void onImpact(int collision_type, Entity *other_entity);
 
-    // These methods rotate the entity by a specified number of degree around
-    // the X, Y, and Z axes in local space.
-    //void rotate(Vector rotation);
-    //void rotate(float x, float y, float z);
-    //void rotateX(float x);
-    //void rotateY(float y);
-    //void rotateZ(float z);
+    // These methods rotate the entity's orientation by a specified number of degrees
+    // around the X, Y, and Z axes in local space. The velocity vector is unchanged.
+    // Local axes: X = right, Y = forward, Z = up.
+    inline void rotateX(float degrees)
+    {
+        float yaw_rad   = entity_->yaw   * M_PI / 180.0f;
+        float pitch_rad = entity_->pitch * M_PI / 180.0f;
+        float roll_rad  = entity_->roll  * M_PI / 180.0f;
+        Vector fwd(yaw_rad, pitch_rad);
+        Vector up(sinf(yaw_rad)*sinf(pitch_rad), -cosf(yaw_rad)*sinf(pitch_rad), cosf(pitch_rad));
+        up.rotate(cosf(roll_rad), sinf(roll_rad), fwd);
+        Vector right; right.cross(fwd, up);
+        float a = degrees * M_PI / 180.0f;
+        fwd.rotate(cosf(a), sinf(a), right);
+        up.rotate(cosf(a), sinf(a), right);
+        setOrientationFromBasis(fwd, up);
+    }
+
+    inline void rotateY(float degrees)
+    {
+        float yaw_rad   = entity_->yaw   * M_PI / 180.0f;
+        float pitch_rad = entity_->pitch * M_PI / 180.0f;
+        float roll_rad  = entity_->roll  * M_PI / 180.0f;
+        Vector fwd(yaw_rad, pitch_rad);
+        Vector up(sinf(yaw_rad)*sinf(pitch_rad), -cosf(yaw_rad)*sinf(pitch_rad), cosf(pitch_rad));
+        up.rotate(cosf(roll_rad), sinf(roll_rad), fwd);
+        float a = degrees * M_PI / 180.0f;
+        up.rotate(cosf(a), sinf(a), fwd);
+        setOrientationFromBasis(fwd, up);
+    }
+
+    inline void rotateZ(float degrees)
+    {
+        float yaw_rad   = entity_->yaw   * M_PI / 180.0f;
+        float pitch_rad = entity_->pitch * M_PI / 180.0f;
+        float roll_rad  = entity_->roll  * M_PI / 180.0f;
+        Vector fwd(yaw_rad, pitch_rad);
+        Vector up(sinf(yaw_rad)*sinf(pitch_rad), -cosf(yaw_rad)*sinf(pitch_rad), cosf(pitch_rad));
+        up.rotate(cosf(roll_rad), sinf(roll_rad), fwd);
+        float a = degrees * M_PI / 180.0f;
+        fwd.rotate(cosf(a), sinf(a), up);
+        setOrientationFromBasis(fwd, up);
+    }
+
+    inline void rotate(float xdeg, float ydeg, float zdeg)
+    {
+        float yaw_rad   = entity_->yaw   * M_PI / 180.0f;
+        float pitch_rad = entity_->pitch * M_PI / 180.0f;
+        float roll_rad  = entity_->roll  * M_PI / 180.0f;
+        Vector fwd(yaw_rad, pitch_rad);
+        Vector up(sinf(yaw_rad)*sinf(pitch_rad), -cosf(yaw_rad)*sinf(pitch_rad), cosf(pitch_rad));
+        up.rotate(cosf(roll_rad), sinf(roll_rad), fwd);
+        Vector right; right.cross(fwd, up);
+        if (xdeg != 0.0f) {
+            float a = xdeg * M_PI / 180.0f;
+            fwd.rotate(cosf(a), sinf(a), right);
+            up.rotate(cosf(a), sinf(a), right);
+            right.cross(fwd, up);
+        }
+        if (ydeg != 0.0f) {
+            float a = ydeg * M_PI / 180.0f;
+            up.rotate(cosf(a), sinf(a), fwd);
+        }
+        if (zdeg != 0.0f) {
+            float a = zdeg * M_PI / 180.0f;
+            fwd.rotate(cosf(a), sinf(a), up);
+        }
+        setOrientationFromBasis(fwd, up);
+    }
+
+    inline void rotate(Vector rotation)
+    {
+        rotate(rotation.x, rotation.y, rotation.z);
+    }
 
     // These methods attempts to rotate the entity around the X, Y, and Z axes in local
     // space by a specified number of degrees, only rotating if it does not result in a
@@ -337,11 +422,30 @@ public:
     //             ellipsecollide(...)
     //             plcollide<mpr::EntOBB, mpr::EntOBB>(d, dir, o)
     //             plcollide<mpr::EntOBB, mpr::EntCylinder>(d, dir, o)
-
-public:
-    entity_struct *entity_;  // TODO: make this private
-
+private:
+    // Reconstruct yaw, pitch, and roll from a forward direction vector and an up vector.
+    // Both vectors should form an orthonormal pair (they are normalized internally).
+    inline void setOrientationFromBasis(Vector fwd, Vector up)
+    {
+        fwd.normalize();
+        up.normalize();
+        float new_yaw_rad   = atan2f(-fwd.x, fwd.y);
+        float clamped_z     = fwd.z < -1.0f ? -1.0f : fwd.z > 1.0f ? 1.0f : fwd.z;
+        float new_pitch_rad = asinf(clamped_z);
+        entity_->yaw   = new_yaw_rad   * 180.0f / M_PI;
+        entity_->pitch = new_pitch_rad * 180.0f / M_PI;
+        // Zero-roll up vector for the new yaw/pitch
+        Vector up_noroll(
+             sinf(new_yaw_rad) * sinf(new_pitch_rad),
+            -cosf(new_yaw_rad) * sinf(new_pitch_rad),
+             cosf(new_pitch_rad)
+        );
+        // Roll = signed angle from up_noroll to up, measured around fwd
+        Vector cross_vec; cross_vec.cross(up_noroll, up);
+        entity_->roll = atan2f(cross_vec.dot(fwd), up_noroll.dot(up)) * 180.0f / M_PI;
+    }
 protected:
+    entity_struct *entity_;
     char *model_name_;
     //entity_struct *entity_;
     // Eventual Member Variables to replace entity_struct fields
