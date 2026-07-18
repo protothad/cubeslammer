@@ -3,15 +3,22 @@
 
 #include "Entity.h"
 
-// Wrapper class for the Tesseract gameent struct
+/** @brief Wrapper class for the Tesseract gameent structure. */
 
 class GameEntity : Entity
 {
 public:
+    /** @brief Constructs a game-entity wrapper. */
     GameEntity();
+    /** @brief Destroys a game-entity wrapper. */
     virtual ~GameEntity();
 
+    /**
+     * @brief Updates game-entity state for the current frame.
+     * @param curtime Frame time step in milliseconds.
+     */
     virtual void update(int curtime);
+    /** @brief Renders the game entity for the current frame. */
     virtual void render();
 
 protected:

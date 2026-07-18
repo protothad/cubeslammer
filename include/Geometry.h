@@ -18,6 +18,9 @@ enum {
     CS_COLLIDE_CYLINDER = 4
 };
 
+/**
+ * @brief Three-component vector used for positions, directions, colors, and Euler angles.
+ */
 struct Vector
 {
     union
@@ -28,15 +31,28 @@ struct Vector
         float v[3];
     };
 
+    /** @brief Constructs an uninitialized vector. */
     Vector() {}
+    /** @brief Constructs a vector with all components set to the same integer value. */
     explicit Vector(int a) : x(a), y(a), z(a) {}
+    /** @brief Constructs a vector with all components set to the same float value. */
     explicit Vector(float a) : x(a), y(a), z(a) {}
+    /** @brief Constructs a vector from explicit x, y, and z components. */
     Vector(float a, float b, float c) : x(a), y(b), z(c) {}
+    /** @brief Constructs a vector from an integer array of length 3. */
     explicit Vector(int v[3]) : x(v[0]), y(v[1]), z(v[2]) {}
+    /** @brief Constructs a vector from a float array of length 3. */
     explicit Vector(const float *v) : x(v[0]), y(v[1]), z(v[2]) {}
 
+    /**
+     * @brief Constructs a forward unit vector from yaw and pitch angles in radians.
+     * @param yaw Yaw angle in radians.
+     * @param pitch Pitch angle in radians.
+     */
     Vector(float yaw, float pitch) : x(-sinf(yaw)*cosf(pitch)), y(cosf(yaw)*cosf(pitch)), z(sinf(pitch)) {}
 
+    /** @name Core Vector Operations */
+    /// @{
     float &operator[](int i)       { return v[i]; }
     float  operator[](int i) const { return v[i]; }
 
@@ -100,7 +116,13 @@ struct Vector
     Vector &avg(const Vector &b) { add(b); mul(0.5f); return *this; }
     template<class B> Vector &madd(const Vector &a, const B &b) { return add(Vector(a).mul(b)); }
     template<class B> Vector &msub(const Vector &a, const B &b) { return sub(Vector(a).mul(b)); }
+    /// @}
 
+    /**
+     * @brief Rescales the vector to a target magnitude when non-zero.
+     * @param k Target magnitude.
+     * @return Reference to this vector.
+     */
     Vector &rescale(float k)
     {
         float mag = magnitude();
@@ -108,6 +130,8 @@ struct Vector
         return *this;
     }
 
+    /** @name Rotation Helpers */
+    /// @{
     /// Rotates the vector around the Z axis, given precomputed sine and cosine of the angle.
     /// @param c The cosine of the rotation angle.
     /// @param s The sine of the rotation angle.
@@ -143,49 +167,102 @@ struct Vector
     /// @param angle The rotation angle in radians.
     /// @param d The axis of rotation.
     Vector &rotate(float angle, const Vector &d) { return rotate(cosf(angle), sinf(angle), d); }
+    /// @}
 
+    /**
+     * @brief Sets this vector to an arbitrary vector orthogonal to the input vector.
+     * @param d Input direction.
+     */
     void orthogonal(const Vector &d)
     {
         *this = fabs(d.x) > fabs(d.z) ? Vector(-d.y, d.x, 0) : Vector(0, -d.z, d.y);
     }
 
+    /**
+     * @brief Orthogonalizes two vectors against this normalized basis direction.
+     * @param s First vector to project.
+     * @param t Second vector to project.
+     */
     void orthonormalize(Vector &s, Vector &t) const
     {
         s.project(*this);
         t.project(*this).project(s);
     }
 
+    /**
+     * @brief Tests whether this vector lies inside an axis-aligned bounding box.
+     * @param bbmin Minimum box corner.
+     * @param bbmax Maximum box corner.
+     * @return True when the vector is inside the box bounds.
+     */
     template<class T> bool insidebb(const T &bbmin, const T &bbmax) const
     {
         return x >= bbmin.x && x <= bbmax.x && y >= bbmin.y && y <= bbmax.y && z >= bbmin.z && z <= bbmax.z;
     }
 
+    /**
+     * @brief Tests whether this vector lies inside an axis-aligned bounding box with margin.
+     * @param bbmin Minimum box corner.
+     * @param bbmax Maximum box corner.
+     * @param margin Extra tolerance applied to all faces.
+     * @return True when the vector is inside the expanded box bounds.
+     */
     template<class T, class U> bool insidebb(const T &bbmin, const T &bbmax, U margin) const
     {
         return x >= bbmin.x-margin && x <= bbmax.x+margin && y >= bbmin.y-margin && y <= bbmax.y+margin && z >= bbmin.z-margin && z <= bbmax.z+margin;
     }
 
+    /**
+     * @brief Tests whether this vector lies inside a cube-like bounds definition.
+     * @param o Minimum box corner.
+     * @param size Scalar edge length.
+     * @return True when the vector is inside the bounds.
+     */
     template<class T, class U> bool insidebb(const T &o, U size) const
     {
         return x >= o.x && x <= o.x + size && y >= o.y && y <= o.y + size && z >= o.z && z <= o.z + size;
     }
 
+    /**
+     * @brief Tests whether this vector lies inside a cube-like bounds definition with margin.
+     * @param o Minimum box corner.
+     * @param size Scalar edge length.
+     * @param margin Extra tolerance applied to all faces.
+     * @return True when the vector is inside the expanded bounds.
+     */
     template<class T, class U> bool insidebb(const T &o, U size, U margin) const
     {
         size += margin;
         return x >= o.x-margin && x <= o.x + size && y >= o.y-margin && y <= o.y + size && z >= o.z-margin && z <= o.z + size;
     }
 
+    /**
+     * @brief Computes distance from this vector to a box defined by origin and size.
+     * @param o Minimum box corner.
+     * @param size Box size.
+     * @return Distance to the box.
+     */
     template<class T, class S> float dist_to_bb(const T &o, S size) const
     {
         return dist_to_bb(o, T(o).add(size));
     }
 
+    /**
+     * @brief Projects an AABB onto this vector direction.
+     * @param min Minimum box corner.
+     * @param max Maximum box corner.
+     * @return Scalar projection value.
+     */
     template<class T> float project_bb(const T &min, const T &max) const
     {
         return x*(x < 0 ? max.x : min.x) + y*(y < 0 ? max.y : min.y) + z*(z < 0 ? max.z : min.z);
     }
 
+    /**
+     * @brief Converts an RGB integer color (0xRRGGBB) to normalized float components.
+     * @param color Packed RGB color.
+     * @return Color vector in [0, 1] range.
+     */
     static Vector hexcolor(int color)
     {
         return Vector(((color>>16)&0xFF)*(1.0f/255.0f), ((color>>8)&0xFF)*(1.0f/255.0f), (color&0xFF)*(1.0f/255.0f));
