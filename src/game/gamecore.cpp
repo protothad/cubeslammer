@@ -636,7 +636,8 @@ namespace game
     {
         if(i<players.length()) return players[i];
         i -= players.length();
-        if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->entity_;
+        //if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->entity_;
+        if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->getDynent();
         return NULL;
     }
 
