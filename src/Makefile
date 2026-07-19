@@ -58,9 +58,11 @@ CLIENT_OBJS= \
 	game/client.o \
 	game/entities.o \
 	game/entity.o \
+	game/fpsentity.o \
 	game/fpsgame.o \
 	game/game.o \
 	game/gamecore.o \
+	game/model.o \
 	game/render.o \
 	game/scoreboard.o \
 	game/server.o \
@@ -365,11 +367,15 @@ game/entities.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
 game/entities.o: shared/ents.h shared/command.h shared/glexts.h
 game/entities.o: shared/glemu.h shared/iengine.h shared/igame.h game/ai.h
 game/entity.o: game/gamecore.h ../include/Entity.h
+game/fpsentity.o: game/gamecore.h ../include/Entity.h ../include/FpsEntity.h
 game/fpsgame.o: ../include/FpsGame.h ../include/Game.h ../include/Entity.h game/gamecore.h
 game/game.o: ../include/Game.h ../include/Entity.h game/gamecore.h
 game/gamecore.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
 game/gamecore.o: shared/ents.h shared/command.h shared/glexts.h shared/glemu.h
 game/gamecore.o: shared/iengine.h shared/igame.h game/ai.h
+game/model.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
+game/model.o: shared/ents.h shared/command.h shared/glexts.h shared/glemu.h
+game/model.o: shared/iengine.h shared/igame.h
 game/render.o: game/gamecore.h shared/cube.h shared/tools.h shared/geom.h
 game/render.o: shared/ents.h shared/command.h shared/glexts.h shared/glemu.h
 game/render.o: shared/iengine.h shared/igame.h game/ai.h

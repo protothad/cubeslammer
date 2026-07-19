@@ -2,10 +2,13 @@
 #define FPSGAME_H_INCLUDED
 #include <Game.h>
 
+/** @brief FPS-oriented Game implementation. */
 class FpsGame : public Game
 {
 public:
+    /** @brief Constructs an FPS game implementation. */
     FpsGame();
+    /** @brief Destroys the FPS game implementation. */
     virtual ~FpsGame();
 
     //virtual bool initialize();

@@ -1,12 +1,16 @@
 #if !defined(WORLD_H_INCLUDED)
 #define WORLD_H_INCLUDED
 
+/** @brief World-level runtime wrapper for map and environment systems. */
 class World
 {
 public:
+    /** @brief Constructs a world wrapper instance. */
     World();
+    /** @brief Destroys the world wrapper instance. */
     virtual ~World();
 
+    /** @brief Initializes world resources and runtime state. */
     void initialize();
     //void setCameraPosition(vec pos);
     //void setCameraOrientation(vec orient);

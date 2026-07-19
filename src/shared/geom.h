@@ -82,6 +82,7 @@ struct vec
     {
         struct { float x, y, z; };
         struct { float r, g, b; };
+        struct { float yaw, pitch, roll; };
         float v[3];
     };
 

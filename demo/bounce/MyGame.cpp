@@ -2,6 +2,7 @@
 #include "Ball.h"
 #include <stdio.h>
 
+int frame_count = 0;
 
 MyGame::MyGame()
 {
@@ -26,9 +27,11 @@ void MyGame::update(int curtime)
             ball->setPosition(512,512,508);
             if (addEntity(ball) == 0) {
                 ballcount++;
+                ball->ball_id = ballcount;
             }
             countdown = INTERVAL_COUNT; // Reset the countdown
         }
     }
     Game::update(curtime);
+    frame_count++;
 }
