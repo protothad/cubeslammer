@@ -56,10 +56,9 @@ void Entity::render()
 
 bool Entity::loadModel(const char *modelname)
 {
-    preloadmodel(modelname);
-    model_name_ = strdup(modelname);
-
-    return (model_name_ != NULL);
+    model_ = new Model(modelname);
+    model_name_ = strdup(modelname);  // TODO: deprecate this, use model_ instead
+    return (model_ != NULL);
 }
 
 int Entity::checkMove(float xpos, float ypos, float zpos, Entity **ent)
