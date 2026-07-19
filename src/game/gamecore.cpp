@@ -2,6 +2,8 @@
 #include "Game.h"
 #include "World.h"
 
+extern vector<Entity *> cs_game_entities;
+
 namespace game
 {
     bool intermission = false;
@@ -227,9 +229,6 @@ namespace game
         if(!maptime) { maptime = lastmillis; maprealtime = totalmillis; return; }
         if(!curtime) { gets2c(); if(player1->clientnum>=0) c2sinfo(); return; }
 
-        // TDP brute force test
-        //player1->state = CS_SPECTATOR;
-
         physicsframe();
         ai::navigate();
         updateweapons(curtime);
@@ -237,8 +236,10 @@ namespace game
         ai::update();
         moveragdolls();
         gets2c();
-        // TDP Call any custom game update code
-        //if (game_obj) game_obj->update(curtime);
+
+        // Call any custom game update code
+        if (cs_game_obj) cs_game_obj->updateEntities(curtime);
+
         if(connected)
         {
             if(player1->state == CS_DEAD)
@@ -629,11 +630,14 @@ namespace game
         }
     }
 
-    int numdynents() { return players.length(); }
+    int numdynents() { return players.length() + cs_game_entities.length(); }
 
     dynent *iterdynents(int i)
     {
         if(i<players.length()) return players[i];
+        i -= players.length();
+        //if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->entity_;
+        if(i<cs_game_entities.length()) return (dynent *) cs_game_entities[i]->getDynent();
         return NULL;
     }
 

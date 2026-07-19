@@ -7,20 +7,20 @@ CLIENT_LIBS= -lcubeslammer -L../../src/enet -lenet -L/usr/X11R6/lib -lX11 `sdl2-
 
 #list of source code files to be compiled
 CLIENT_OBJS= \
-	fpsgame.o \
+	fps.o \
 	MyGame.o
 
-default: fpsgame
+default: fps
 
 clean:
-	-$(RM) $(CLIENT_OBJS) fpsgame
+	-$(RM) $(CLIENT_OBJS) fps
 
 $(CLIENT_OBJS): CXXFLAGS += $(CLIENT_INCLUDES)
 
-fpsgame:	libenet $(CLIENT_OBJS)
-	$(CXX) $(CXXFLAGS) -o fpsgame $(CLIENT_OBJS) $(CLIENT_LIBS)
+fps:	libenet $(CLIENT_OBJS)
+	$(CXX) $(CXXFLAGS) -o fps $(CLIENT_OBJS) $(CLIENT_LIBS)
 
-install: fpsgame
+install: fps
 	echo Just run it from this directory
 
 libenet:
