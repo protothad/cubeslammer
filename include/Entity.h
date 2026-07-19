@@ -12,7 +12,10 @@ class Entity
 public:
     /** @brief Constructs an engine-backed entity wrapper. */
     Entity();
-    //Entity(... params ...);
+
+    // Entity(Vector position, Vector orientation, Vector velocity,
+    //        Model *model, int entity_type);
+
     /** @brief Destroys the entity wrapper. */
     virtual ~Entity();
 
@@ -32,6 +35,7 @@ public:
      * @return True if model loading succeeded.
      */
     bool loadModel(const char *modelname); // deprecate?
+
     //Model *loadModel(char *modelname);
     //bool attachModel(Model *model);
     //Model *getModel();
@@ -638,7 +642,7 @@ private:
     
 protected:
     entity_struct *entity_;
-    char *model_name_;
+    char *model_name_;  // TODO: Deprecated: use model_ instead
     //entity_struct *entity_;
     // Eventual Member Variables to replace entity_struct fields
     int entity_id_;
